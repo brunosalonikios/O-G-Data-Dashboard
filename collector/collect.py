@@ -513,8 +513,68 @@ def fetch_anp_ppi():
                 ser[a.isoformat()] = {"ini": a.isoformat(), "fim": b.isoformat(), "ppi": v}
         out[key] = ser
     if not out.get("diesel"):
+        out = _ppi_novo(wb) or {}
+    # desde dez/2026 a ANP só publica a semana corrente: guardamos o histórico no cache
+    hp = CACHE / "ppi_anp_hist.json"
+    hist = json.loads(hp.read_text()) if hp.exists() else _ppi_semente()
+    for prod, ser in out.items():
+        hist.setdefault(prod, {}).update(ser)
+    hp.write_text(json.dumps(hist, ensure_ascii=False, indent=0, sort_keys=True))
+    if not hist.get("diesel"):
         raise RuntimeError("PPI ANP sem diesel")
+    if not out.get("diesel"):
+        raise RuntimeError("PPI ANP: formato novo não reconhecido (mantido o histórico)")
+    return hist
+
+
+def _ppi_novo(wb):
+    """Planilha nova (só a semana corrente): blocos por produto, linha de portos e linha PREÇO (R$/l)."""
+    ws = wb.worksheets[0]
+    rows = [r for r in ws.iter_rows(values_only=True)]
+    sem = None
+    for r in rows:
+        for c in r:
+            m = re.search(r"semana de (\d{2}/\d{2})(?:/(\d{4}))? a (\d{2}/\d{2}/\d{4})", str(c or ""), re.I)
+            if m:
+                fim = dt.datetime.strptime(m.group(3), "%d/%m/%Y").date()
+                ini = dt.datetime.strptime(f"{m.group(1)}/{m.group(2) or fim.year}", "%d/%m/%Y").date()
+                if ini > fim:
+                    ini = ini.replace(year=fim.year - 1)
+                sem = (ini.isoformat(), fim.isoformat())
+    if not sem:
+        return None
+    out, prod, portos = {}, None, None
+    for r in rows:
+        a = str(r[0] or "").strip().upper()
+        if a.startswith("GASOLINA"):
+            prod, portos = "gasolina", None
+        elif a.startswith("DIESEL"):
+            prod, portos = "diesel", None
+        elif a and not a.startswith(("PREÇO", "PRECO", "SEMANAL")):
+            prod = None
+        if prod and r[0] is None and any(str(c or "").strip().lower() == "santos" for c in r):
+            portos = [str(c or "").strip().lower() for c in r]
+        elif prod and portos and a.startswith(("PREÇO", "PRECO")) and prod not in out:
+            v = r[portos.index("santos")]
+            if isinstance(v, (int, float)):
+                out[prod] = {sem[0]: {"ini": sem[0], "fim": sem[1], "ppi": v}}
     return out
+
+
+def _ppi_semente():
+    """Histórico inicial: PPI da ANP já gravada nas semanas do dashboard publicado."""
+    try:
+        D = json.loads((SITE_DATA / "dashboard.json").read_text())
+    except Exception:  # noqa: BLE001
+        return {}
+    hist = {}
+    for r in (D.get("paridade") or {}).get("semanal", []):
+        for prod in ("diesel", "gasolina"):
+            v = r.get(f"anp_ppi_{prod}")
+            if v:
+                ini = dt.date.fromisoformat(r["semana"])
+                hist.setdefault(prod, {})[ini.isoformat()] = {"ini": ini.isoformat(), "fim": (ini + dt.timedelta(days=4)).isoformat(), "ppi": v}
+    return hist
 
 
 # -------------------------------------------- Petrobras: preços sem tributos
