@@ -426,6 +426,28 @@ def fetch_sales():
     return out
 
 
+# ---------------------------------- ANP: pré-sal do painel mensal (antes do arquivo por zona)
+@section("anp_presal_painel")
+def fetch_presal_painel():
+    """Participação do pré-sal no petróleo por mês, do Painel Dinâmico de Produção (mensal) da ANP,
+    que sai cerca de um mês antes do arquivo de produção por zona."""
+    import pocos_empresas as pe
+    p = pe.PBI(pe.CHAVE_MENSAL)
+    rows = p.query([("p", "v_pbi_producao_poco_sigep"), ("m", "_Medidas")],
+                   [p.col("p", "Período"), p.col("p", "presal"), p.meas("m", "Petróleo (bbl/d)")], count=5000)
+    tot, pre = defaultdict(float), defaultdict(float)
+    for per, ps, oil in rows:
+        if not per:
+            continue
+        m = per.replace("/", "-")
+        tot[m] += float(oil or 0)
+        if str(ps).lower().startswith("s"):
+            pre[m] += float(oil or 0)
+    # mês só com sobra de poucos poços (ainda não publicado) não conta
+    med = statistics.median(tot.values()) if tot else 0
+    return {m: pre[m] / tot[m] for m in tot if tot[m] > 0.5 * med}
+
+
 # ------------------------------------------------------- ANP: pump prices
 @section("anp_precos_bomba")
 def fetch_pump_prices():
@@ -1076,6 +1098,7 @@ def main():
     ptax = fetch_ptax()
     prod = fetch_production_state()
     zona = fetch_production_fields()
+    presal_painel = fetch_presal_painel()
     opmap = fetch_field_operator()
     sales = fetch_sales()
     pump = fetch_pump_prices()
@@ -1112,12 +1135,14 @@ def main():
 
     # ---- produção
     if prod:
-        if zona:
-            known = [(i, zona[r["mes"]]["presal_share_oil"]) for i, r in enumerate(prod) if r["mes"] in zona]
+        share = {m: z["presal_share_oil"] for m, z in (zona or {}).items()}
+        for m, v in (presal_painel or {}).items():
+            share.setdefault(m, v)
+        if share:
+            known = [(i, share[r["mes"]]) for i, r in enumerate(prod) if r["mes"] in share]
             for i, r in enumerate(prod):
-                z = zona.get(r["mes"])
-                if z:
-                    sh = z["presal_share_oil"]
+                if r["mes"] in share:
+                    sh = share[r["mes"]]
                 else:  # mês sem arquivo por zona: interpola entre vizinhos
                     lo = [(j, v) for j, v in known if j < i]
                     hi = [(j, v) for j, v in known if j > i]
