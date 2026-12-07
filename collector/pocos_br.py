@@ -45,6 +45,45 @@ def _mes(get, url: str, campo_nome) -> dict:
     return {k: [round(v[0], 1), round(v[1], 2), v[2], v[3], v[4]] for k, v in pocos.items() if v[0] > 0 or v[1] > 0}
 
 
+def _oleo_painel(m: str, oleo_dir: Path) -> dict | None:
+    """Petróleo por poço (bbl/d) do painel mensal da ANP, guardado por mês."""
+    f = oleo_dir / f"{m}.json.gz"
+    if f.exists():
+        return json.loads(gzip.decompress(f.read_bytes()))
+    try:
+        import pocos_empresas as pe
+        p = pe.PBI(pe.CHAVE_MENSAL)
+        frm = [("p", "v_pbi_producao_poco_sigep"), ("m", "_Medidas"), ("w", "v_poco_instalacao_sigep_ultimo")]
+        d = {r[0]: round(float(r[1] or 0), 1) for r in p.query(frm, [p.col("w", "Nome Poço ANP"), p.meas("m", "Petróleo (bbl/d)")],
+                                                                [p.igual("p", "Período", m.replace("-", "/"))]) if r[0]}
+    except Exception as e:  # noqa: BLE001
+        print(f"petróleo por poço do painel {m} falhou: {e}")
+        return None
+    if len(d) < 1000:
+        return None
+    oleo_dir.mkdir(parents=True, exist_ok=True)
+    f.write_bytes(gzip.compress(json.dumps(d).encode()))
+    return d
+
+
+def corrige_oleo(m: str, d: dict, cache_dir: Path) -> dict:
+    """Nos arquivos da ANP até mai/25 a coluna de petróleo vem dividida pelos dias do mês nos poços de
+    óleo, mas não no condensado dos poços de gás. Detecta o mês pelo total nacional e usa o petróleo
+    por poço do painel mensal da ANP; sem o painel, multiplica só poços com pouco gás por barril."""
+    if sum(v[0] for v in d.values()) >= 1e6:
+        return d
+    dias = calendar.monthrange(int(m[:4]), int(m[5:]))[1]
+    pan = _oleo_painel(m, cache_dir.parent / "pocos_br_oleo") or {}
+    out = {}
+    for k, v in d.items():
+        if k in pan:
+            o = pan[k]
+        else:
+            o = v[0] if v[0] > 0 and v[1] / v[0] > 2 else v[0] * dias
+        out[k] = [round(o, 1), *v[1:]]
+    return out
+
+
 def build(get, by_month: dict, cache_dir: Path, operador) -> dict:
     cache_dir.mkdir(parents=True, exist_ok=True)
     meses = sorted(by_month)[-MESES:]
@@ -74,12 +113,8 @@ def build(get, by_month: dict, cache_dir: Path, operador) -> dict:
             if f.name[:7] < min(dados):
                 f.unlink()
     meses = [m for m in meses if m in dados]
-    # Nos arquivos da ANP até mai/25 a coluna "Petróleo (m³/d)" vem dividida pelos dias do mês (o gás
-    # não). Detectamos pelo total nacional (bem abaixo de 1 milhão de bbl/d) e corrigimos.
     for m in meses:
-        if sum(v[0] for v in dados[m].values()) < 1e6:
-            dias = calendar.monthrange(int(m[:4]), int(m[5:]))[1]
-            dados[m] = {k: [round(v[0] * dias, 1), *v[1:]] for k, v in dados[m].items()}
+        dados[m] = corrige_oleo(m, dados[m], cache_dir)
     # descarta mês final claramente incompleto
     if len(meses) > 2 and len(dados[meses[-1]]) < 0.7 * len(dados[meses[-2]]):
         meses = meses[:-1]

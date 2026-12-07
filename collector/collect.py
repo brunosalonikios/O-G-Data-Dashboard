@@ -1054,10 +1054,19 @@ def fetch_pocos_empresas(opmap, diario):
     except Exception as e:  # noqa: BLE001
         print(f"parcela por empresa falhou: {e}")
         par = None
-    # parcela nos meses do diário: produção de cada poço × participação da empresa nele
+    # parcela a partir dos arquivos por poço (participação por poço + ajustes, ex.: Wahoo 100% PRIO);
+    # nos meses do diário vai para parcela_diario
     par_d = {}
     for e, ms in fonte.items():
         for m, f in ms.items():
+            if f != "diario" and par and par.get(e) is not None:
+                try:
+                    d = json.loads((out_dir / pe.SLUG[e] / f"{m}.json").read_text())
+                    if all(len(r) > 5 for r in d["pocos"]):
+                        par[e][m] = [round(sum(r[3] * r[5] for r in d["pocos"])), round(sum(r[4] * r[5] * pe.BBL for r in d["pocos"]))]
+                except Exception:  # noqa: BLE001
+                    pass
+                continue
             if f != "diario":
                 continue
             try:

@@ -569,17 +569,17 @@ async function drillEmp(){
     const mc=sel.ms.filter(m=>C[m]);
     if(mc.length){
       const wt=m=>ndias(m), Wc=mc.reduce((s,m)=>s+wt(m),0); rel={tot:{o:0,b:0}, at:{}};
-      mc.forEach(m=>{ const c=C[m], w=wt(m)/Wc; rel.tot.o+=(c.oil||0)*w; rel.tot.b+=(c.boe||0)*w;
-        Object.entries(c.ativos||{}).forEach(([n,[o,g]])=>{ const x=rel.at[n]||(rel.at[n]={o:0,b:0}); x.o+=o*w; x.b+=(o+g)*w; }); });
+      mc.forEach(m=>{ const c=C[m], w=wt(m)/Wc; rel.tot.o+=(c.oil==null?NaN:c.oil)*w; rel.tot.b+=(c.boe||0)*w;
+        Object.entries(c.ativos||{}).forEach(([n,[o,g]])=>{ const x=rel.at[n]||(rel.at[n]={o:0,b:0}); x.o+=(c.so_boe?NaN:o)*w; x.b+=(o+g)*w; }); });
       relTxt=`Comunicado: ${mc.map(mlab).join(', ')}${mc.length<sel.ms.length?' (só os meses já divulgados)':''}.`;
     } else relTxt='Comunicado da empresa ainda não saiu para este período.';
   }
   const ordem=ORDEM_ATIVO[emp]||[], grupos=Object.values(G).sort((a,b)=>{ const i=ordem.indexOf(a.at), j=ordem.indexOf(b.at); return (i<0?99:i)-(j<0?99:j) || (b.po+b.pg)-(a.po+a.pg); });
   const tot=grupos.reduce((s,g)=>({po:s.po+g.po,pg:s.pg+g.pg,ob:s.ob+g.ob,b100:s.b100+g.b100}),{po:0,pg:0,ob:0,b100:0});
-  const dif=(a,b)=>a!=null&&b?`<span class="${Math.abs(a/b-1)<0.03?'':'down'}">${pctf(a/b-1)}</span>`:'–';
+  const dif=(a,b)=>a!=null&&b&&!isNaN(b)?`<span class="${Math.abs(a/b-1)<0.03?'':'down'}">${pctf(a/b-1)}</span>`:'–';
   const fontes=files.map(f=>`${mlab(f.mes)}: ${FONTE_POCO[f.fonte]||f.fonte}${f.fonte==='diario'?`, média de ${f.dias} dia${f.dias>1?'s':''} até ${dlab(f.ate)}`:''}`).join('; ');
   const falta=sel.ms.filter(m=>!A[m]);
-  $('#d-poco').textContent=`Média diária${files.length>1?' do trimestre, ponderada pelos dias com dado':''}. "ANP parcela" aplica a participação da ${nome} em cada poço (contratos na ANP) e inclui campos em que ela é só sócia; é a base comparável ao que a empresa divulga. "ANP operada" é 100% dos poços que ela opera. Clique num ativo para ver os poços. ${relTxt} Fonte ANP: ${fontes}.${falta.length?` Sem dado por poço ainda para ${falta.map(mlab).join(', ')}.`:''}${emp==='PRIO'?' Valente: a fatia de Wahoo comprada da BP ainda está em nome da BPRL na ANP.':''}`;
+  $('#d-poco').textContent=`Média diária${files.length>1?' do trimestre, ponderada pelos dias com dado':''}. "ANP parcela" aplica a participação da ${nome} em cada poço (contratos na ANP) e inclui campos em que ela é só sócia; é a base comparável ao que a empresa divulga. "ANP operada" é 100% dos poços que ela opera. Clique num ativo para ver os poços. ${relTxt} Fonte ANP: ${fontes}.${falta.length?` Sem dado por poço ainda para ${falta.map(mlab).join(', ')}.`:''}${{'PRIO':' Wahoo entra com 100% para a PRIO (a fatia comprada da BP ainda está em nome da BPRL nos contratos da ANP). Compare pelo petróleo: a PRIO só conta o gás exportado, a ANP conta todo o gás produzido. Em 2025 a PRIO só divulgava o total em boe por ativo.','PetroReconcavo':' Compare pelo petróleo: o gás da ANP na Bahia vem uns 20% acima do que a empresa divulga (a ANP conta o gás produzido; a empresa, o que fica disponível).','Petrobras':' Compare pelo petróleo: o gás da Petrobras não inclui o reinjetado, e a ANP inclui (ANP uns 25-30% acima). O petróleo da Petrobras inclui LGN.','Brava Energia':' Em alguns meses a ANP mostra mais petróleo em Papa-Terra que o comunicado (mesmos 62,5%); em dez/25 e jan/26 faltam poços de Parque das Conchas nos dados da ANP.'}[emp]||''}`;
   const pbr=emp==='Petrobras';
   const linha=(n,g,r,cls)=>`<tr class="${cls}" data-at="${n}"><td class="l">${cls==='at'?'▸ ':''}${n}</td><td>${g.b100&&cls==='at'?fmt((g.po+g.pg)/g.b100*100,0)+'%':''}</td><td>${fmt(g.ob)}</td><td>${fmt(g.po)}</td><td>${fmt(g.pg)}</td><td><b>${fmt(g.po+g.pg)}</b></td><td>${fmt(r?.o)}</td><td>${dif(g.po,r?.o)}</td><td>${fmt(r?.b)}</td><td>${dif(g.po+g.pg,r?.b)}</td></tr>`;
   let h=`<thead><tr><th class="l">Ativo</th><th>Part.</th><th>ANP operada<br><small>boe/d</small></th><th>ANP parcela<br><small>petróleo, bbl/d</small></th><th>ANP parcela<br><small>gás, boe/d</small></th><th>ANP parcela<br><small>total, boe/d</small></th><th>${pbr?'Petrobras':'Comunicado'}<br><small>petróleo</small></th><th>Dif.</th><th>${pbr?'Petrobras':'Comunicado'}<br><small>total, boe/d</small></th><th>Dif.</th></tr></thead><tbody>`;
@@ -594,10 +594,10 @@ async function drillEmp(){
 
 // ---------- conferência: ANP x comunicado da empresa
 const NOTA_CONF={
-  'PRIO':'A diferença no petróleo vem quase toda de Wahoo: a fatia comprada da BP ainda aparece em nome da BPRL nos contratos da ANP, então a ANP atribui menos à PRIO. Peregrino bate com o comunicado. No gás a ANP vem acima, provavelmente porque a ANP mede todo o gás produzido e a PRIO informa só o gás comercializado.',
-  'Brava Energia':'Na maioria dos meses bate exatamente com o comunicado; em alguns meses de 2026 a ANP vem de 2% a 5% acima, sem explicação no comunicado.',
-  'PetroReconcavo':'O petróleo bate dentro de 1%. O gás da ANP vem acima do comunicado, provavelmente porque a ANP mede o gás produzido e a empresa informa o gás disponível para venda (sem o consumido e queimado nas operações).',
-  'Petrobras':'A Petrobras só divulga produção por trimestre (relatório de produção e vendas). A operada é bem maior que a parcela porque ela opera campos com sócios (Búzios, Mero, Tupi etc.).'};
+  'PRIO':'Wahoo entra com 100% para a PRIO (a fatia comprada da BP ainda está em nome da BPRL nos contratos da ANP). Compare pelo petróleo: a PRIO só conta o gás exportado, a ANP conta todo o gás produzido. Em 2025 a PRIO só divulgava o total em boe.',
+  'Brava Energia':'O petróleo bate dentro de 1% na maioria dos meses. As diferenças maiores vêm de Papa-Terra, onde a ANP mostra mais petróleo que o comunicado em alguns meses (mesmos 62,5%).',
+  'PetroReconcavo':'O petróleo bate dentro de 0,5% desde meados de 2025. O gás da ANP na Bahia vem uns 20% acima do comunicado (a ANP conta o gás produzido; a empresa, o disponível), por isso o total em boe fica acima.',
+  'Petrobras':'A Petrobras só divulga produção por trimestre (relatório de produção e vendas). O petróleo bate dentro de 1% desde 2024; o gás da Petrobras não inclui o reinjetado, por isso a ANP fica uns 25-30% acima no gás.'};
 function confEmp(){
   const emp=state.emp, el=$('#t-conf'); if(!el) return;
   const Par=D.pocos_empresas?.parcela?.[emp]||{}, C=D.producao_comunicados?.empresas?.[emp]||{}, E=D.pocos_br.empresas, d=E.dados[emp];

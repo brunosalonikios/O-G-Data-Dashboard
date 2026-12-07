@@ -235,19 +235,13 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025780IPE071020260121969817-53": {
    "empresa": "PetroReconcavo",
    "entrega": "2026-10-07",
-   "meses": {
-    "2026-09": {
-     "boe": 23500.0,
-     "oil": 14100.0,
-     "gas": 9400.0
-    }
-   },
-   "v": 2
+   "meses": {},
+   "v": 4
   },
   "025291IPE071020260128262471-89": {
    "empresa": "Brava Energia",
@@ -440,19 +434,13 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025780IPE080920260118866462-78": {
    "empresa": "PetroReconcavo",
    "entrega": "2026-09-08",
-   "meses": {
-    "2026-08": {
-     "boe": 23800.0,
-     "oil": 14300.0,
-     "gas": 9500.0
-    }
-   },
-   "v": 2
+   "meses": {},
+   "v": 4
   },
   "025291IPE030920260151042314-27": {
    "empresa": "Brava Energia",
@@ -614,7 +602,7 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "022187IPE020920260102096533-58": {
    "empresa": "PRIO",
@@ -782,37 +770,25 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025780IPE060820260146563054-73": {
    "empresa": "PetroReconcavo",
    "entrega": "2026-08-06",
-   "meses": {
-    "2026-07": {
-     "boe": 23700.0,
-     "oil": 7600.0,
-     "gas": null
-    }
-   },
-   "v": 2
+   "meses": {},
+   "v": 4
   },
   "025291IPE050820260131336393-36": {
    "empresa": "Brava Energia",
    "entrega": "2026-08-05",
    "meses": {},
-   "v": 2
+   "v": 4
   },
   "025780IPE080720260102880098-75": {
    "empresa": "PetroReconcavo",
    "entrega": "2026-07-08",
-   "meses": {
-    "2026-06": {
-     "boe": 24100.0,
-     "oil": 7800.0,
-     "gas": null
-    }
-   },
-   "v": 2
+   "meses": {},
+   "v": 4
   },
   "022187IPE020720260182064791-64": {
    "empresa": "PRIO",
@@ -957,7 +933,7 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025291IPE020720260107119933-06": {
    "empresa": "Brava Energia",
@@ -1150,19 +1126,13 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025780IPE080620260166472149-16": {
    "empresa": "PetroReconcavo",
    "entrega": "2026-06-08",
-   "meses": {
-    "2026-05": {
-     "boe": 23900.0,
-     "oil": 7700.0,
-     "gas": null
-    }
-   },
-   "v": 2
+   "meses": {},
+   "v": 4
   },
   "022187IPE030620260168462496-40": {
    "empresa": "PRIO",
@@ -1284,19 +1254,13 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025780IPE080520260175616026-91": {
    "empresa": "PetroReconcavo",
    "entrega": "2026-05-08",
-   "meses": {
-    "2026-04": {
-     "boe": 24400.0,
-     "oil": 7500.0,
-     "gas": null
-    }
-   },
-   "v": 2
+   "meses": {},
+   "v": 4
   },
   "022187IPE010420260161795902-54": {
    "empresa": "PRIO",
@@ -1349,13 +1313,29 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025780IPE090320260124720277-81": {
    "empresa": "PetroReconcavo",
    "entrega": "2026-03-09",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2026-02": {
+     "boe": 24400.0,
+     "oil": 13800.0,
+     "gas": 10600.0,
+     "ativos": {
+      "Potiguar": [
+       7500.0,
+       4700.0
+      ],
+      "Bahia": [
+       6300.0,
+       5900.0
+      ]
+     }
+    }
+   },
+   "v": 4
   },
   "025780IPE061120260168229452-18": {
    "empresa": "PetroReconcavo",
@@ -1512,7 +1492,7 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025291IPE050520260189204952-90": {
    "empresa": "Brava Energia",
@@ -1643,7 +1623,7 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "022187IPE040520260102893356-81": {
    "empresa": "PRIO",
@@ -1719,13 +1699,29 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025780IPE080420260185670953-43": {
    "empresa": "PetroReconcavo",
    "entrega": "2026-04-08",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2026-03": {
+     "boe": 24600.0,
+     "oil": 13900.0,
+     "gas": 10700.0,
+     "ativos": {
+      "Potiguar": [
+       7700.0,
+       5000.0
+      ],
+      "Bahia": [
+       6200.0,
+       5700.0
+      ]
+     }
+    }
+   },
+   "v": 4
   },
   "025291IPE080420260199163702-03": {
    "empresa": "Brava Energia",
@@ -1825,7 +1821,7 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025291IPE050320260112314784-16": {
    "empresa": "Brava Energia",
@@ -1894,19 +1890,84 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "022187IPE030320260100751559-92": {
    "empresa": "PRIO",
    "entrega": "2026-03-03",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2026-01": {
+     "boe": 155560.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       29980.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       16122.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       27003.0,
+       0.0
+      ],
+      "Peregrino": [
+       82455.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2026-02": {
+     "boe": 148518.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       29090.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       15431.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       25988.0,
+       0.0
+      ],
+      "Peregrino": [
+       78010.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    }
+   },
+   "v": 4
   },
   "025780IPE100220260151088951-72": {
    "empresa": "PetroReconcavo",
    "entrega": "2026-02-10",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2026-01": {
+     "boe": 24100.0,
+     "oil": 13700.0,
+     "gas": 10400.0,
+     "ativos": {
+      "Potiguar": [
+       7700.0,
+       4400.0
+      ],
+      "Bahia": [
+       6000.0,
+       6000.0
+      ]
+     }
+    }
+   },
+   "v": 4
   },
   "025291IPE050220260195322512-91": {
    "empresa": "Brava Energia",
@@ -1944,7 +2005,7 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025291IPE091120260183293881-94": {
    "empresa": "Brava Energia",
@@ -2075,7 +2136,7 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "022187IPE051020260123742777-95": {
    "empresa": "PRIO",
@@ -2289,7 +2350,7 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "022187IPE040820260114548831-64": {
    "empresa": "PRIO",
@@ -2457,7 +2518,7 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025291IPE030620260182256893-13": {
    "empresa": "Brava Energia",
@@ -2619,19 +2680,35 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "022187IPE030220260102680121-40": {
    "empresa": "PRIO",
    "entrega": "2026-02-03",
    "meses": {},
-   "v": 2
+   "v": 4
   },
   "025780IPE080120260197939141-89": {
    "empresa": "PetroReconcavo",
    "entrega": "2026-01-08",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2025-12": {
+     "boe": 25000.0,
+     "oil": 14300.0,
+     "gas": 10700.0,
+     "ativos": {
+      "Potiguar": [
+       7900.0,
+       4300.0
+      ],
+      "Bahia": [
+       6400.0,
+       6400.0
+      ]
+     }
+    }
+   },
+   "v": 4
   },
   "025291IPE070120260189793179-62": {
    "empresa": "Brava Energia",
@@ -2731,13 +2808,29 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025780IPE051220250176607924-76": {
    "empresa": "PetroReconcavo",
    "entrega": "2025-12-05",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2025-11": {
+     "boe": 25100.0,
+     "oil": 14500.0,
+     "gas": 10600.0,
+     "ativos": {
+      "Potiguar": [
+       8000.0,
+       4400.0
+      ],
+      "Bahia": [
+       6500.0,
+       6200.0
+      ]
+     }
+    }
+   },
+   "v": 4
   },
   "025291IPE041220250175345853-54": {
    "empresa": "Brava Energia",
@@ -2899,37 +2992,575 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "022187IPE021220250114268222-13": {
    "empresa": "PRIO",
    "entrega": "2025-12-02",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2025-01": {
+     "boe": 114454.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       39449.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       11652.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       24580.0,
+       0.0
+      ],
+      "Peregrino": [
+       38773.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-02": {
+     "boe": 108560.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       38151.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       10269.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       22394.0,
+       0.0
+      ],
+      "Peregrino": [
+       37746.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-03": {
+     "boe": 104792.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       37209.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       10564.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       18849.0,
+       0.0
+      ],
+      "Peregrino": [
+       38170.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-04": {
+     "boe": 91133.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       13521.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       11128.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       27209.0,
+       0.0
+      ],
+      "Peregrino": [
+       39275.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-05": {
+     "boe": 99766.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       22837.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       10688.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       26671.0,
+       0.0
+      ],
+      "Peregrino": [
+       39570.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-06": {
+     "boe": 109398.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       32804.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       11253.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       26555.0,
+       0.0
+      ],
+      "Peregrino": [
+       38787.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-07": {
+     "boe": 100794.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       31837.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       14130.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       29049.0,
+       0.0
+      ],
+      "Peregrino": [
+       25779.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-08": {
+     "boe": 91896.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       33562.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       13170.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       27503.0,
+       0.0
+      ],
+      "Peregrino": [
+       17661.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-09": {
+     "boe": 71269.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       33290.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       14325.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       23654.0,
+       0.0
+      ],
+      "Peregrino": [
+       0.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-10": {
+     "boe": 89584.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       31566.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       14696.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       24843.0,
+       0.0
+      ],
+      "Peregrino": [
+       18479.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    }
+   },
+   "v": 4
   },
   "025780IPE061120250170710759-20": {
    "empresa": "PetroReconcavo",
    "entrega": "2025-11-06",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2025-10": {
+     "boe": 24900.0,
+     "oil": 14400.0,
+     "gas": 10500.0,
+     "ativos": {
+      "Potiguar": [
+       8000.0,
+       4500.0
+      ],
+      "Bahia": [
+       6400.0,
+       6000.0
+      ]
+     }
+    }
+   },
+   "v": 4
   },
   "022187IPE041120250145235420-91": {
    "empresa": "PRIO",
    "entrega": "2025-11-04",
    "meses": {},
-   "v": 2
+   "v": 4
   },
   "025780IPE071020250155426763-08": {
    "empresa": "PetroReconcavo",
    "entrega": "2025-10-07",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2025-09": {
+     "boe": 26000.0,
+     "oil": 15200.0,
+     "gas": 10800.0,
+     "ativos": {
+      "Potiguar": [
+       8300.0,
+       4600.0
+      ],
+      "Bahia": [
+       6900.0,
+       6200.0
+      ]
+     }
+    }
+   },
+   "v": 4
   },
   "022187IPE050120260164579526-47": {
    "empresa": "PRIO",
    "entrega": "2026-01-05",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2025-01": {
+     "boe": 114454.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       39449.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       11652.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       24580.0,
+       0.0
+      ],
+      "Peregrino": [
+       38773.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-02": {
+     "boe": 108560.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       38151.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       10269.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       22394.0,
+       0.0
+      ],
+      "Peregrino": [
+       37746.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-03": {
+     "boe": 104792.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       37209.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       10564.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       18849.0,
+       0.0
+      ],
+      "Peregrino": [
+       38170.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-04": {
+     "boe": 91133.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       13521.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       11128.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       27209.0,
+       0.0
+      ],
+      "Peregrino": [
+       39275.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-05": {
+     "boe": 99766.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       22837.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       10688.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       26671.0,
+       0.0
+      ],
+      "Peregrino": [
+       39570.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-06": {
+     "boe": 109398.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       32804.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       11253.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       26555.0,
+       0.0
+      ],
+      "Peregrino": [
+       38787.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-07": {
+     "boe": 100794.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       31837.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       14130.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       29049.0,
+       0.0
+      ],
+      "Peregrino": [
+       25779.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-08": {
+     "boe": 91896.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       33562.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       13170.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       27503.0,
+       0.0
+      ],
+      "Peregrino": [
+       17661.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-09": {
+     "boe": 71269.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       33290.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       14325.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       23654.0,
+       0.0
+      ],
+      "Peregrino": [
+       0.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-10": {
+     "boe": 89584.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       31566.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       14696.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       24843.0,
+       0.0
+      ],
+      "Peregrino": [
+       18479.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    },
+    "2025-12": {
+     "boe": 155780.0,
+     "oil": null,
+     "gas": null,
+     "ativos": {
+      "Valente (Frade + Wahoo)": [
+       31671.0,
+       0.0
+      ],
+      "Bravo (Polvo + TBMT)": [
+       15731.0,
+       0.0
+      ],
+      "Albacora Leste": [
+       26165.0,
+       0.0
+      ],
+      "Peregrino": [
+       82214.0,
+       0.0
+      ]
+     },
+     "so_boe": 1
+    }
+   },
+   "v": 4
   },
   "025291IPE061120250102902923-15": {
    "empresa": "Brava Energia",
@@ -3060,13 +3691,13 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "022187IPE061020250122244410-90": {
    "empresa": "PRIO",
    "entrega": "2025-10-06",
    "meses": {},
-   "v": 2
+   "v": 4
   },
   "025291IPE031020250125322626-64": {
    "empresa": "Brava Energia",
@@ -3166,19 +3797,35 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025780IPE050920250114825604-54": {
    "empresa": "PetroReconcavo",
    "entrega": "2025-09-05",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2025-08": {
+     "boe": 26400.0,
+     "oil": 15600.0,
+     "gas": 10800.0,
+     "ativos": {
+      "Potiguar": [
+       8200.0,
+       4600.0
+      ],
+      "Bahia": [
+       7400.0,
+       6200.0
+      ]
+     }
+    }
+   },
+   "v": 4
   },
   "022187IPE030920250177234903-09": {
    "empresa": "PRIO",
    "entrega": "2025-09-03",
    "meses": {},
-   "v": 2
+   "v": 4
   },
   "025291IPE020920250195206511-41": {
    "empresa": "Brava Energia",
@@ -3340,19 +3987,35 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025780IPE070820250102713843-33": {
    "empresa": "PetroReconcavo",
    "entrega": "2025-08-07",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2025-07": {
+     "boe": 26900.0,
+     "oil": 16000.0,
+     "gas": 10900.0,
+     "ativos": {
+      "Potiguar": [
+       8500.0,
+       4600.0
+      ],
+      "Bahia": [
+       7500.0,
+       6300.0
+      ]
+     }
+    }
+   },
+   "v": 4
   },
   "022187IPE040820250140049396-72": {
    "empresa": "PRIO",
    "entrega": "2025-08-04",
    "meses": {},
-   "v": 2
+   "v": 4
   },
   "025291IPE040820250161678840-76": {
    "empresa": "Brava Energia",
@@ -3576,18 +4239,35 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "025780IPE080720250172870362-16": {
    "empresa": "PetroReconcavo",
    "entrega": "2025-07-08",
-   "meses": {},
-   "v": 2
+   "meses": {
+    "2025-06": {
+     "boe": 26900.0,
+     "oil": 16000.0,
+     "gas": 10900.0,
+     "ativos": {
+      "Potiguar": [
+       8700.0,
+       4800.0
+      ],
+      "Bahia": [
+       7300.0,
+       6100.0
+      ]
+     }
+    }
+   },
+   "v": 4
   },
   "022187IPE030720250164939007-97": {
    "empresa": "PRIO",
    "entrega": "2025-07-03",
-   "meses": {}
+   "meses": {},
+   "v": 4
   },
   "025291IPE041220260147104870-20": {
    "empresa": "Brava Energia",
@@ -3749,7 +4429,7 @@
      }
     }
    },
-   "v": 2
+   "v": 4
   },
   "022187IPE031220260122846789-15": {
    "empresa": "PRIO",
@@ -4009,7 +4689,1030 @@
      }
     }
    },
-   "v": 2
+   "v": 4
+  },
+  "025291IPE020720250197500027-02": {
+   "empresa": "Brava Energia",
+   "entrega": "2025-07-02",
+   "meses": {
+    "2025-01": {
+     "boe": 67620.0,
+     "oil": 55713.0,
+     "gas": 11907.0,
+     "ativos": {
+      "Potiguar": [
+       22273.0,
+       1699.0
+      ],
+      "Recôncavo": [
+       3304.0,
+       5633.0
+      ],
+      "Papa-Terra": [
+       7400.0,
+       433.0
+      ],
+      "Atlanta": [
+       16031.0,
+       748.0
+      ],
+      "Parque das Conchas": [
+       6533.0,
+       440.0
+      ],
+      "Peroá + Manati + Pescada": [
+       172.0,
+       2954.0
+      ]
+     }
+    },
+    "2025-02": {
+     "boe": 73794.0,
+     "oil": 61191.0,
+     "gas": 12603.0,
+     "ativos": {
+      "Potiguar": [
+       23721.0,
+       1842.0
+      ],
+      "Recôncavo": [
+       3581.0,
+       6240.0
+      ],
+      "Papa-Terra": [
+       9409.0,
+       410.0
+      ],
+      "Atlanta": [
+       19038.0,
+       887.0
+      ],
+      "Parque das Conchas": [
+       5229.0,
+       345.0
+      ],
+      "Peroá + Manati + Pescada": [
+       213.0,
+       2879.0
+      ]
+     }
+    },
+    "2025-03": {
+     "boe": 71030.0,
+     "oil": 58623.0,
+     "gas": 12407.0,
+     "ativos": {
+      "Potiguar": [
+       22787.0,
+       1844.0
+      ],
+      "Recôncavo": [
+       3511.0,
+       6249.0
+      ],
+      "Papa-Terra": [
+       7425.0,
+       320.0
+      ],
+      "Atlanta": [
+       18855.0,
+       872.0
+      ],
+      "Parque das Conchas": [
+       5875.0,
+       424.0
+      ],
+      "Peroá + Manati + Pescada": [
+       170.0,
+       2698.0
+      ]
+     }
+    },
+    "2025-04": {
+     "boe": 81850.0,
+     "oil": 69222.0,
+     "gas": 12628.0,
+     "ativos": {
+      "Potiguar": [
+       22658.0,
+       1779.0
+      ],
+      "Recôncavo": [
+       3397.0,
+       6059.0
+      ],
+      "Papa-Terra": [
+       10889.0,
+       524.0
+      ],
+      "Atlanta": [
+       26037.0,
+       1192.0
+      ],
+      "Parque das Conchas": [
+       6079.0,
+       471.0
+      ],
+      "Peroá + Manati + Pescada": [
+       162.0,
+       2603.0
+      ]
+     }
+    },
+    "2025-05": {
+     "boe": 88558.0,
+     "oil": 74295.0,
+     "gas": 14263.0,
+     "ativos": {
+      "Potiguar": [
+       23293.0,
+       1870.0
+      ],
+      "Recôncavo": [
+       3250.0,
+       6089.0
+      ],
+      "Papa-Terra": [
+       11651.0,
+       504.0
+      ],
+      "Atlanta": [
+       29455.0,
+       1525.0
+      ],
+      "Parque das Conchas": [
+       6467.0,
+       508.0
+      ],
+      "Peroá + Manati + Pescada": [
+       178.0,
+       3767.0
+      ]
+     }
+    },
+    "2025-06": {
+     "boe": 87261.0,
+     "oil": 71596.0,
+     "gas": 15665.0,
+     "ativos": {
+      "Potiguar": [
+       22918.0,
+       2073.0
+      ],
+      "Recôncavo": [
+       3285.0,
+       6043.0
+      ],
+      "Papa-Terra": [
+       11588.0,
+       479.0
+      ],
+      "Atlanta": [
+       26688.0,
+       1484.0
+      ],
+      "Parque das Conchas": [
+       6950.0,
+       740.0
+      ],
+      "Peroá + Manati + Pescada": [
+       168.0,
+       4846.0
+      ]
+     }
+    }
+   },
+   "v": 4
+  },
+  "025780IPE060620250168231877-41": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2025-06-06",
+   "meses": {
+    "2025-05": {
+     "boe": 27400.0,
+     "oil": 16400.0,
+     "gas": 11000.0,
+     "ativos": {
+      "Potiguar": [
+       8800.0,
+       4800.0
+      ],
+      "Bahia": [
+       7600.0,
+       6200.0
+      ]
+     }
+    }
+   },
+   "v": 4
+  },
+  "022187IPE040620250127723595-92": {
+   "empresa": "PRIO",
+   "entrega": "2025-06-04",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE040620250104850862-31": {
+   "empresa": "Brava Energia",
+   "entrega": "2025-06-04",
+   "meses": {
+    "2025-01": {
+     "boe": 67620.0,
+     "oil": 55713.0,
+     "gas": 11907.0,
+     "ativos": {
+      "Potiguar": [
+       22273.0,
+       1699.0
+      ],
+      "Recôncavo": [
+       3304.0,
+       5633.0
+      ],
+      "Papa-Terra": [
+       7400.0,
+       433.0
+      ],
+      "Atlanta": [
+       16031.0,
+       748.0
+      ],
+      "Parque das Conchas": [
+       6533.0,
+       440.0
+      ],
+      "Peroá + Manati + Pescada": [
+       172.0,
+       2954.0
+      ]
+     }
+    },
+    "2025-02": {
+     "boe": 73794.0,
+     "oil": 61191.0,
+     "gas": 12603.0,
+     "ativos": {
+      "Potiguar": [
+       23721.0,
+       1842.0
+      ],
+      "Recôncavo": [
+       3581.0,
+       6240.0
+      ],
+      "Papa-Terra": [
+       9409.0,
+       410.0
+      ],
+      "Atlanta": [
+       19038.0,
+       887.0
+      ],
+      "Parque das Conchas": [
+       5229.0,
+       345.0
+      ],
+      "Peroá + Manati + Pescada": [
+       213.0,
+       2879.0
+      ]
+     }
+    },
+    "2025-03": {
+     "boe": 71030.0,
+     "oil": 58623.0,
+     "gas": 12407.0,
+     "ativos": {
+      "Potiguar": [
+       22787.0,
+       1844.0
+      ],
+      "Recôncavo": [
+       3511.0,
+       6249.0
+      ],
+      "Papa-Terra": [
+       7425.0,
+       320.0
+      ],
+      "Atlanta": [
+       18855.0,
+       872.0
+      ],
+      "Parque das Conchas": [
+       5875.0,
+       424.0
+      ],
+      "Peroá + Manati + Pescada": [
+       170.0,
+       2698.0
+      ]
+     }
+    },
+    "2025-04": {
+     "boe": 81850.0,
+     "oil": 69222.0,
+     "gas": 12628.0,
+     "ativos": {
+      "Potiguar": [
+       22658.0,
+       1779.0
+      ],
+      "Recôncavo": [
+       3397.0,
+       6059.0
+      ],
+      "Papa-Terra": [
+       10889.0,
+       524.0
+      ],
+      "Atlanta": [
+       26037.0,
+       1192.0
+      ],
+      "Parque das Conchas": [
+       6079.0,
+       471.0
+      ],
+      "Peroá + Manati + Pescada": [
+       162.0,
+       2603.0
+      ]
+     }
+    },
+    "2025-05": {
+     "boe": 88561.0,
+     "oil": 74300.0,
+     "gas": 14261.0,
+     "ativos": {
+      "Potiguar": [
+       23298.0,
+       1870.0
+      ],
+      "Recôncavo": [
+       3250.0,
+       6089.0
+      ],
+      "Papa-Terra": [
+       11651.0,
+       504.0
+      ],
+      "Atlanta": [
+       29455.0,
+       1525.0
+      ],
+      "Parque das Conchas": [
+       6467.0,
+       508.0
+      ],
+      "Peroá + Manati + Pescada": [
+       178.0,
+       3764.0
+      ]
+     }
+    }
+   },
+   "v": 4
+  },
+  "025780IPE080520250159709990-19": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2025-05-08",
+   "meses": {
+    "2025-04": {
+     "boe": 27800.0,
+     "oil": 16600.0,
+     "gas": 11300.0,
+     "ativos": {
+      "Potiguar": [
+       9100.0,
+       4900.0
+      ],
+      "Bahia": [
+       7500.0,
+       6400.0
+      ]
+     }
+    }
+   },
+   "v": 4
+  },
+  "022187IPE060520250186488837-95": {
+   "empresa": "PRIO",
+   "entrega": "2025-05-06",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE050520250143738509-63": {
+   "empresa": "Brava Energia",
+   "entrega": "2025-05-05",
+   "meses": {
+    "2025-04": {
+     "boe": 81822.0,
+     "oil": 69201.0,
+     "gas": 12621.0,
+     "ativos": {
+      "Papa-Terra": [
+       10889.0,
+       524.0
+      ],
+      "Atlanta": [
+       26033.0,
+       1192.0
+      ],
+      "Parque das Conchas": [
+       6079.0,
+       461.0
+      ],
+      "Peroá + Manati + Pescada": [
+       95.0,
+       2348.0
+      ]
+     }
+    }
+   },
+   "v": 4
+  },
+  "025291IPE080420250104575505-86": {
+   "empresa": "Brava Energia",
+   "entrega": "2025-04-08",
+   "meses": {
+    "2025-01": {
+     "boe": 67620.0,
+     "oil": 55713.0,
+     "gas": 11907.0,
+     "ativos": {
+      "Papa-Terra": [
+       7400.0,
+       433.0
+      ],
+      "Atlanta": [
+       16031.0,
+       748.0
+      ],
+      "Parque das Conchas": [
+       6533.0,
+       440.0
+      ],
+      "Peroá + Manati + Pescada": [
+       92.0,
+       2703.0
+      ]
+     }
+    },
+    "2025-02": {
+     "boe": 73793.0,
+     "oil": 61191.0,
+     "gas": 12602.0,
+     "ativos": {
+      "Papa-Terra": [
+       9409.0,
+       410.0
+      ],
+      "Atlanta": [
+       19038.0,
+       887.0
+      ],
+      "Parque das Conchas": [
+       5229.0,
+       345.0
+      ],
+      "Peroá + Manati + Pescada": [
+       134.0,
+       2582.0
+      ]
+     }
+    },
+    "2025-03": {
+     "boe": 71757.0,
+     "oil": 59353.0,
+     "gas": 12404.0,
+     "ativos": {
+      "Papa-Terra": [
+       8160.0,
+       320.0
+      ],
+      "Atlanta": [
+       18855.0,
+       872.0
+      ],
+      "Parque das Conchas": [
+       5867.0,
+       423.0
+      ],
+      "Peroá + Manati + Pescada": [
+       99.0,
+       2420.0
+      ]
+     }
+    }
+   },
+   "v": 4
+  },
+  "025780IPE070420250104575410-77": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2025-04-07",
+   "meses": {
+    "2025-03": {
+     "boe": 27700.0,
+     "oil": 16500.0,
+     "gas": 11200.0,
+     "ativos": {
+      "Potiguar": [
+       8700.0,
+       4700.0
+      ],
+      "Bahia": [
+       7800.0,
+       6500.0
+      ]
+     }
+    }
+   },
+   "v": 4
+  },
+  "022187IPE030420250204572011-32": {
+   "empresa": "PRIO",
+   "entrega": "2025-04-04",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE030420250104575011-32": {
+   "empresa": "PRIO",
+   "entrega": "2025-04-03",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE100320250104572611-80": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2025-03-10",
+   "meses": {
+    "2025-02": {
+     "boe": 27300.0,
+     "oil": 16200.0,
+     "gas": 11100.0,
+     "ativos": {
+      "Potiguar": [
+       8500.0,
+       4800.0
+      ],
+      "Bahia": [
+       7700.0,
+       6300.0
+      ]
+     }
+    }
+   },
+   "v": 4
+  },
+  "022187IPE100320250104572611-50": {
+   "empresa": "PRIO",
+   "entrega": "2025-03-10",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE070320250104572305-66": {
+   "empresa": "Brava Energia",
+   "entrega": "2025-03-07",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE100220250104569805-37": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2025-02-10",
+   "meses": {
+    "2025-01": {
+     "boe": 26800.0,
+     "oil": 16200.0,
+     "gas": 10500.0,
+     "ativos": {
+      "Potiguar": [
+       8500.0,
+       4700.0
+      ],
+      "Bahia": [
+       7700.0,
+       5800.0
+      ]
+     }
+    }
+   },
+   "v": 4
+  },
+  "025291IPE060220250104569405-74": {
+   "empresa": "Brava Energia",
+   "entrega": "2025-02-06",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE040220250104569211-70": {
+   "empresa": "PRIO",
+   "entrega": "2025-02-04",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE100120250104566705-96": {
+   "empresa": "Brava Energia",
+   "entrega": "2025-01-10",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE090120250104566611-39": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2025-01-09",
+   "meses": {
+    "2024-12": {
+     "boe": 26000.0,
+     "oil": 15700.0,
+     "gas": 10300.0,
+     "ativos": {
+      "Potiguar": [
+       8400.0,
+       4600.0
+      ],
+      "Bahia": [
+       7300.0,
+       5700.0
+      ]
+     }
+    }
+   },
+   "v": 4
+  },
+  "022187IPE070120250104566411-63": {
+   "empresa": "PRIO",
+   "entrega": "2025-01-07",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE111220240104563705-79": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-12-11",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE061220240104563211-96": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-12-06",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE031220240104562911-32": {
+   "empresa": "PRIO",
+   "entrega": "2024-12-03",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE191120240104561505-47": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-11-19",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE071120240104560312-14": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-11-07",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE041120240104560012-42": {
+   "empresa": "PRIO",
+   "entrega": "2024-11-04",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE111020240104557606-23": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-10-11",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE081020240104557310-71": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-10-08",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE071020240104557211-26": {
+   "empresa": "PRIO",
+   "entrega": "2024-10-07",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE100920240104554513-14": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-09-10",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE060920240204545212-13": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-09-06",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE040920240104553905-12": {
+   "empresa": "PRIO",
+   "entrega": "2024-09-04",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE160820240104552014-33": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-08-16",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE080820240104551211-10": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-08-08",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE050820240104550911-06": {
+   "empresa": "PRIO",
+   "entrega": "2024-08-05",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE100720240104548313-65": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-07-10",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE090720240104548206-23": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-07-09",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE040720240104547711-20": {
+   "empresa": "PRIO",
+   "entrega": "2024-07-04",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE110620240104545404-95": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-06-11",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE110620240104545413-99": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-06-11",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE050620240104544810-95": {
+   "empresa": "PRIO",
+   "entrega": "2024-06-05",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE100520240104542205-82": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-05-10",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE090520240104542106-41": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-05-09",
+   "meses": {
+    "2024-02": {
+     "oil": 15284.0,
+     "gas": 10971.0,
+     "boe": 26255.0
+    },
+    "2024-03": {
+     "oil": 14823.0,
+     "gas": 10823.0,
+     "boe": 25645.0
+    },
+    "2024-04": {
+     "oil": 14974.0,
+     "gas": 10902.0,
+     "boe": 25876.0
+    }
+   },
+   "v": 4
+  },
+  "022187IPE060520240104541811-84": {
+   "empresa": "PRIO",
+   "entrega": "2024-05-06",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE100420240104539201-23": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-04-10",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE090420240104539111-40": {
+   "empresa": "PRIO",
+   "entrega": "2024-04-09",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE040420240104538611-30": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-04-04",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE140320240104536506-37": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-03-14",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE120320240104536305-58": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-03-12",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE050320240104535611-60": {
+   "empresa": "PRIO",
+   "entrega": "2024-03-05",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE160220240104533811-29": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-02-16",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE090220240104533106-10": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-02-09",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE060220240104532812-75": {
+   "empresa": "PRIO",
+   "entrega": "2024-02-06",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE110120240104530211-14": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2024-01-11",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE080120240104529905-54": {
+   "empresa": "Brava Energia",
+   "entrega": "2024-01-08",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE040120230204538311-43": {
+   "empresa": "PRIO",
+   "entrega": "2024-01-05",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE040120230104529511-43": {
+   "empresa": "PRIO",
+   "entrega": "2024-01-04",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE041220230104526413-23": {
+   "empresa": "PRIO",
+   "entrega": "2023-12-04",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE081120230104523812-08": {
+   "empresa": "Brava Energia",
+   "entrega": "2023-11-08",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE061120230104523611-99": {
+   "empresa": "PRIO",
+   "entrega": "2023-11-06",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE131020230104521206-03": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2023-10-13",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE031020230104520212-34": {
+   "empresa": "Brava Energia",
+   "entrega": "2023-10-03",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE021020230104520111-09": {
+   "empresa": "PRIO",
+   "entrega": "2023-10-02",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE040920230104517311-25": {
+   "empresa": "PRIO",
+   "entrega": "2023-09-04",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE080820230104514611-46": {
+   "empresa": "Brava Energia",
+   "entrega": "2023-08-08",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE020820230104514012-82": {
+   "empresa": "PRIO",
+   "entrega": "2023-08-02",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE060720230104511313-92": {
+   "empresa": "Brava Energia",
+   "entrega": "2023-07-06",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE040720230104511111-24": {
+   "empresa": "PRIO",
+   "entrega": "2023-07-04",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE130620230104509013-58": {
+   "empresa": "Brava Energia",
+   "entrega": "2023-06-13",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE060620230104508311-52": {
+   "empresa": "PRIO",
+   "entrega": "2023-06-06",
+   "meses": {},
+   "v": 4
+  },
+  "025780IPE150520230104506106-42": {
+   "empresa": "PetroReconcavo",
+   "entrega": "2023-05-15",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE080520230104505411-74": {
+   "empresa": "Brava Energia",
+   "entrega": "2023-05-08",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE020520230104504811-10": {
+   "empresa": "PRIO",
+   "entrega": "2023-05-02",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE130420230104502910-90": {
+   "empresa": "Brava Energia",
+   "entrega": "2023-04-13",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE030420230104501911-09": {
+   "empresa": "PRIO",
+   "entrega": "2023-04-03",
+   "meses": {},
+   "v": 4
+  },
+  "025291IPE160320230204500112-40": {
+   "empresa": "Brava Energia",
+   "entrega": "2023-03-16",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE080320230104499313-57": {
+   "empresa": "PRIO",
+   "entrega": "2023-03-08",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE080220230104496511-28": {
+   "empresa": "PRIO",
+   "entrega": "2023-02-08",
+   "meses": {},
+   "v": 4
+  },
+  "022187IPE050120230104493111-76": {
+   "empresa": "PRIO",
+   "entrega": "2023-01-05",
+   "meses": {},
+   "v": 4
   }
  },
  "pbr": {

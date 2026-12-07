@@ -19,7 +19,7 @@ MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "a
          "outubro", "novembro", "dezembro"]
 ABREV = {m[:3].upper(): i + 1 for i, m in enumerate(MESES)}
 ANO_INICIO = 2023
-VERSAO = 2   # mude para reler os comunicados já em cache (ex.: parser novo)
+VERSAO = 4   # mude para reler os comunicados já em cache (ex.: parser novo)
 
 
 def _n(t: str):
@@ -53,7 +53,9 @@ def _mes_linhas(t: str, ano: int, ler):
         if not m:
             continue
         mes = MESES.index(m.group(1).lower()) + 1
-        toks = [x for x in re.sub(r"\(\d\)(\s*,\s*\(\d\))*", " ", m.group(2)).split()]
+        resto = re.split(r"\s(?:" + "|".join(MESES) + r")\b", m.group(2), flags=re.I)[0]
+        resto = re.sub(r"[¹²³⁴⁵⁶⁷⁸⁹⁰]", " ", resto)
+        toks = [x for x in re.sub(r"\(\d\)(\s*,\s*\(\d\))*", " ", resto).split()]
         vals = [_n(x) for x in toks]
         if not vals or any(v is None for v in vals):
             continue
@@ -67,9 +69,13 @@ def _prio(t: str) -> dict:
     ano = _ano_titulo(t)
     if not ano:
         return {}
-    t = t.split("Vendas")[0]
+    t = re.split(r"\n\s*Vendas", t)[0]
 
     def ler(v):
+        # layout 2025: Frade, Polvo + TBMT, Albacora Leste, Peregrino, Total (boe/d, sem abrir óleo e gás)
+        if len(v) == 5 and abs(sum(v[:4]) - v[4]) <= max(5, 0.002 * v[4]):
+            nomes = ["Valente (Frade + Wahoo)", "Bravo (Polvo + TBMT)", "Albacora Leste", "Peregrino"]
+            return {"boe": v[4], "oil": None, "gas": None, "ativos": {n: [x, 0.0] for n, x in zip(nomes, v[:4])}, "so_boe": 1}
         if len(v) < 3 or len(v) % 2 == 0:
             return None
         oil, gas, tot = sum(v[:-1:2]), sum(v[1:-1:2]), v[-1]
@@ -101,12 +107,21 @@ def _recv(t: str) -> dict:
         return r
     out = _mes_linhas(t, ano, ler)
     if not out:   # tabela em imagem: usa o texto ("registrada em outubro foi de 22,5 mil boe/dia")
-        m = re.search(r"registrada em (\w+) foi de ([\d,]+) mil boe", t, re.I)
+        m = re.search(r"(?:registrada em|m[ée]dia (?:do m[êe]s )?(?:de )?|No m[êe]s de )(\w+)[^.]{0,40}? foi de ([\d,]+) mil boe", t, re.I)
         if m and m.group(1).lower() in MESES:
             oil = sum(float(x.replace(",", ".")) for x in re.findall(r"produ[çc][ãa]o de petr[óo]leo de ([\d,]+) mil", t))
             gas = sum(float(x.replace(",", ".")) for x in re.findall(r"e ([\d,]+) mil boe/dia de g[áa]s", t))
-            out[f"{ano}-{MESES.index(m.group(1).lower()) + 1:02d}"] = {
-                "boe": float(m.group(2).replace(",", ".")) * 1000, "oil": oil * 1000 or None, "gas": gas * 1000 or None}
+            r = {"boe": float(m.group(2).replace(",", ".")) * 1000, "oil": oil * 1000 or None, "gas": gas * 1000 or None}
+            at = {}
+            for nome in ("Potiguar", "Bahia"):
+                a = re.search(r"No\s+Ativo\s+" + nome + r"[^.]*?produ[çc][ãa]o\s+de\s+petr[óo]leo\s+de\s+([\d,]+)\s+mil\s+bbl/dia\s+e\s+(?:a\s+de\s+)?(?:g[áa]s\s+(?:natural\s+)?de\s+)?([\d,]+)\s+mil\s+boe/dia", t, re.I | re.S)
+                if a:
+                    at[nome] = [float(a.group(1).replace(",", ".")) * 1000, float(a.group(2).replace(",", ".")) * 1000]
+            if len(at) == 2:
+                r["ativos"] = at
+                r["oil"] = sum(x[0] for x in at.values())
+                r["gas"] = sum(x[1] for x in at.values())
+            out[f"{ano}-{MESES.index(m.group(1).lower()) + 1:02d}"] = r
     return out
 
 
@@ -147,6 +162,15 @@ def _brava(t: str) -> dict:
             vals.append(v[-len(cols):] if len(v) >= len(cols) else None)
         if len(vals) == 2 and all(vals):
             at[nome] = vals
+    # layout até 2025: Peroá, Manati e Pescada em linhas separadas
+    if "Peroá + Manati + Pescada" in at and not any(re.match(r"^Pero[áa]\s*\+", l.strip()) for l in lin):
+        for rx in (r"^Manati\b", r"^Pescada\b"):
+            ls = [l for l in lin if re.match(rx, l.strip(), re.I)][:2]
+            for k, l in enumerate(ls):
+                v = [_n(x) for x in l.split()]
+                v = [x for x in v if x is not None]
+                if len(v) >= len(cols):
+                    at["Peroá + Manati + Pescada"][k] = [a + b for a, b in zip(at["Peroá + Manati + Pescada"][k], v[-len(cols):])]
     out = {}
     for j, c in enumerate(cols):
         if c:
@@ -182,7 +206,7 @@ def build(get, cache: dict) -> dict:
     lidos = falhas = 0
     # mais recentes primeiro: o último comunicado de PRIO e PetroReconcavo já traz o ano inteiro
     for entrega, emp, prot, url in sorted(alvo, reverse=True):
-        if prot in docs and docs[prot].get("meses") and docs[prot].get("v") == VERSAO:
+        if prot in docs and docs[prot].get("v") == VERSAO:
             continue
         if lidos >= 20 or falhas >= 6:     # o site da CVM é instável; o resto entra nas próximas rodadas
             break

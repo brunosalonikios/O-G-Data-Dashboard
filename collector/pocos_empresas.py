@@ -235,11 +235,15 @@ class Participacoes:
 # --------------------------------------------- agrupamento como as empresas reportam
 ATIVO_CAMPO = {
     "PRIO": {"FRADE": "Valente (Frade + Wahoo)", "WAHOO": "Valente (Frade + Wahoo)", "ALBACORALESTE": "Albacora Leste",
-             "POLVO": "Bravo (Polvo + TBMT)", "TUBARAOMARTELO": "Bravo (Polvo + TBMT)", "PEREGRINO": "Peregrino"},
+             "POLVO": "Bravo (Polvo + TBMT)", "TUBARAOMARTELO": "Bravo (Polvo + TBMT)", "PEREGRINO": "Peregrino",
+             "ALBACORALESTE": "Albacora Leste", "ALBACORA": "Albacora Leste"},
     "Brava Energia": {"ATLANTA": "Atlanta", "PAPATERRA": "Papa-Terra", "ABALONE": "Parque das Conchas", "ARGONAUTA": "Parque das Conchas",
                       "OSTRA": "Parque das Conchas", "PEROA": "Peroá + Manati + Pescada", "CANGOA": "Peroá + Manati + Pescada",
                       "MANATI": "Peroá + Manati + Pescada", "PESCADA": "Peroá + Manati + Pescada", "ARABAIANA": "Peroá + Manati + Pescada"},
 }
+# participação que a empresa divulga e que o contrato na ANP ainda não mostra
+# (PRIO comprou da BP a fatia de Wahoo; na ANP o contrato segue com a BPRL)
+AJUSTE_PART = {("PRIO", "WAHOO"): ("2026-01", 1.0)}
 CLASSE_PBR = {"pre": "Pré-sal", "pos": "Pós-sal profundo e ultraprofundo", "raso": "Terra e águas rasas"}
 
 
@@ -267,6 +271,9 @@ def _linhas(e: str, m: str, brutos: list, P, operador) -> list:
     for poco, campo, local, o, g in brutos:
         op = operador(campo) == e
         fr = P.frac(m, poco, campo, e, op) if P else (1.0 if op else 0.0)
+        aj = AJUSTE_PART.get((e, _norm(campo)))
+        if aj and m >= aj[0] and fr > 0:
+            fr = aj[1]
         if not op and fr <= 0:
             continue
         cl = P.mes(m).get("classe", {}).get(poco) if P else None
@@ -296,6 +303,9 @@ def mensal(cache_dir: Path, operador, out_dir: Path, P=None) -> dict:
     for f in sorted(cache_dir.glob("*.json.gz")):
         m = f.name[:7]
         d = json.loads(gzip.decompress(f.read_bytes()))
+        # arquivos da ANP até mai/25: petróleo vem dividido pelos dias do mês (igual a pocos_br)
+        import pocos_br
+        d = pocos_br.corrige_oleo(m, d, cache_dir)
         por = {e: [] for e in EMPRESAS}
         for poco, v in d.items():
             alvo = {operador(v[2])} | {e for e, x in (P.empresas(m, poco) if P else {}).items() if x > 0}
