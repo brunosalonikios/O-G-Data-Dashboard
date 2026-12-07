@@ -69,9 +69,10 @@ def build(get, by_month: dict, cache_dir: Path, operador) -> dict:
                 dados[m] = json.loads(gzip.decompress(p.read_bytes()))
             else:
                 print(f"poços {m} falhou: {e}")
-    for f in cache_dir.glob("*.json.gz"):           # fora da janela
-        if f.name[:7] not in meses:
-            f.unlink()
+    if len(dados) >= 24:                              # só limpa com a janela inteira em mãos
+        for f in cache_dir.glob("*.json.gz"):           # fora da janela
+            if f.name[:7] < min(dados):
+                f.unlink()
     meses = [m for m in meses if m in dados]
     # Nos arquivos da ANP até mai/25 a coluna "Petróleo (m³/d)" vem dividida pelos dias do mês (o gás
     # não). Detectamos pelo total nacional (bem abaixo de 1 milhão de bbl/d) e corrigimos.

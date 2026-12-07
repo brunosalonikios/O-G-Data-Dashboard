@@ -46,7 +46,20 @@ CRUDE_KG_PER_BBL = 0.87 * L_PER_BBL  # densidade média ~0,87 t/m³
 ANP = "https://www.gov.br/anp/pt-br"
 ANP_DA = f"{ANP}/centrais-de-conteudo/dados-abertos"
 ANP_DA_FILES = f"{ANP_DA}/arquivos"
-ANP_PRECOS = f"{ANP}/assuntos/precos-e-defesa-da-concorrencia/precos"
+# ANP renamed .../precos -> .../arquivos-precos (~2026-11-30); keep both
+ANP_PRECOS = f"{ANP}/assuntos/precos-e-defesa-da-concorrencia/arquivos-precos"
+ANP_PRECOS_ANT = f"{ANP}/assuntos/precos-e-defesa-da-concorrencia/precos"
+
+
+def get_precos(rel):
+    """GET a file under the ANP prices tree, trying the current and the old base."""
+    erro = None
+    for base in (ANP_PRECOS, ANP_PRECOS_ANT):
+        try:
+            return get(f"{base}/{rel}")
+        except Exception as e:
+            erro = e
+    raise erro
 
 S = requests.Session()
 S.headers["User-Agent"] = "Mozilla/5.0 (compatible; og-dashboard/1.0)"
@@ -286,17 +299,54 @@ def _zona_month(url: str) -> dict:
     }
 
 
+ZONA_URL = ANP_DA_FILES + "/arquivos-fase-de-desenvolvimento-e-producao/producao-por-zona/producao_zona_{m:02d}-{y}.csv"
+
+
+def zona_by_month() -> dict:
+    """Arquivos mensais de produção por zona/poço. Em dez/2026 a ANP tirou os links da página de dados
+    abertos, mas os arquivos continuam no mesmo endereço. Juntamos: links da página (se houver), os
+    endereços já conhecidos (data/cache/zona_links.json) e o padrão do nome para os meses seguintes,
+    testados um a um até o primeiro que ainda não saiu."""
+    lp = CACHE / "zona_links.json"
+    known = json.loads(lp.read_text()) if lp.exists() else {}
+    try:
+        for u in page_links(f"{ANP_DA}/fase-de-desenvolvimento-e-producao", r'href="([^"]*producao-por-zona/[^"]+\.csv)"'):
+            m = re.search(r"(\d{2})[-_]?(\d{4})\.csv$", u, re.I)
+            if m:
+                known[ym(int(m.group(2)), int(m.group(1)))] = u
+    except Exception as e:  # noqa: BLE001
+        print(f"página de produção por zona falhou: {e}")
+    for f in list((CACHE / "zona").glob("*.json")) + list((CACHE / "pocos_br").glob("*.json.gz")):
+        k = f.name[:7]
+        known.setdefault(k, ZONA_URL.format(m=int(k[5:]), y=int(k[:4])))
+    if known:
+        y, m = map(int, max(known).split("-"))
+        hoje = dt.date.today()
+        for _ in range(3):
+            m += 1
+            if m > 12:
+                y, m = y + 1, 1
+            if (y, m) >= (hoje.year, hoje.month):
+                break
+            u = ZONA_URL.format(m=m, y=y)
+            try:
+                r = S.get(u, timeout=60, stream=True)
+                ok = r.status_code == 200 and "html" not in r.headers.get("content-type", "")
+                r.close()
+            except Exception:  # noqa: BLE001
+                ok = False
+            if not ok:
+                break
+            known[ym(y, m)] = u
+    lp.write_text(json.dumps(dict(sorted(known.items())), indent=0))
+    return known
+
+
 @section("anp_producao_campos")
 def fetch_production_fields():
     """Arquivos mensais de produção por zona/poço (ANP), 2023+.
     Cache por mês; só baixa meses novos e revalida os 2 últimos a cada 24h."""
-    links = page_links(f"{ANP_DA}/fase-de-desenvolvimento-e-producao",
-                       r'href="([^"]*producao-por-zona/[^"]+\.csv)"')
-    by_month = {}
-    for u in links:
-        m = re.search(r"(\d{2})[-_]?(\d{4})\.csv$", u, re.I)
-        if m:
-            by_month[ym(int(m.group(2)), int(m.group(1)))] = u
+    by_month = zona_by_month()
     if not by_month:
         raise RuntimeError("nenhum arquivo de produção por zona encontrado")
     months = sorted(by_month)
@@ -380,8 +430,8 @@ def fetch_sales():
 @section("anp_precos_bomba")
 def fetch_pump_prices():
     import openpyxl
-    url = f"{ANP_PRECOS}/precos-revenda-e-de-distribuicao-combustiveis/shlp/semanal/semanal-brasil-desde-2013.xlsx"
-    wb = openpyxl.load_workbook(io.BytesIO(get(url).content), read_only=True, data_only=True)
+    r = get_precos("precos-revenda-e-de-distribuicao-combustiveis/shlp/semanal/semanal-brasil-desde-2013.xlsx")
+    wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
     ws = wb.worksheets[0]
     want = {"OLEO DIESEL S10": "diesel_s10", "OLEO DIESEL": "diesel",
             "GASOLINA COMUM": "gasolina", "ETANOL HIDRATADO": "etanol", "GLP": "glp"}
@@ -412,8 +462,9 @@ def fetch_anp_ppi():
     """PPI semanal oficial da ANP (Santos). Usado só para calibrar custos."""
     import openpyxl
     links = page_links(f"{ANP_PRECOS}/precos-de-paridade-de-importacao",
-                       r'href="([^"]*arq-ppi/ppi\.xlsx)"') or [f"{ANP_PRECOS}/arq-ppi/ppi.xlsx"]
-    wb = openpyxl.load_workbook(io.BytesIO(get(links[0]).content), read_only=True, data_only=True)
+                       r'href="([^"]*arq-ppi/ppi\.xlsx)"')
+    r = get(links[0]) if links else get_precos("arq-ppi/ppi.xlsx")
+    wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
     out = {}
     for ws in wb.worksheets:
         t = ws.title.lower()
@@ -833,13 +884,9 @@ def fetch_pocos_br(opmap):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import pocos_br
     def build():
-        links = page_links(f"{ANP_DA}/fase-de-desenvolvimento-e-producao",
-                           r'href="([^"]*producao-por-zona/[^"]+\.csv)"')
-        by_month = {}
-        for u in links:
-            m = re.search(r"(\d{2})[-_]?(\d{4})\.csv$", u, re.I)
-            if m:
-                by_month[ym(int(m.group(2)), int(m.group(1)))] = u
+        by_month = zona_by_month()
+        if len(by_month) < 24:
+            raise RuntimeError("lista de arquivos de produção por zona curta demais")
         def oper(f):
             mp = opmap or {}
             for k in (f, f.replace("_", " "), f.split("_")[0], f.split(" ")[0]):
@@ -871,6 +918,53 @@ def fetch_anp_diario():
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import anp_diario
     return anp_diario.build(lambda u: get(u, timeout=60))
+
+
+def make_oper(opmap):
+    def oper(f):
+        mp = opmap or {}
+        for k in (f, f.replace("_", " "), f.split("_")[0], f.split(" ")[0]):
+            if OPERADOR_EXTRA.get(k) or mp.get(k):
+                return operator_group(OPERADOR_EXTRA.get(k) or mp[k])
+        return "Não mapeado"
+    return oper
+
+
+@section("anp_pocos_empresas")
+def fetch_pocos_empresas(opmap, diario):
+    """Produção por poço de cada empresa/mês (arquivos em site/data/pocos/, baixados pelo site só ao
+    clicar) e produção na parcela de cada empresa, para comparar com os comunicados."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import anp_diario
+    import pocos_empresas as pe
+    oper = make_oper(opmap)
+    out_dir = SITE_DATA / "pocos"
+    idx = pe.mensal(CACHE / "pocos_br", oper, out_dir)
+    fonte = {e: {m: "mensal" for m in ms} for e, ms in idx.items()}
+    ult = max((m for ms in idx.values() for m in ms), default="0000-00")
+    extra = {}
+    try:
+        idx2, extra = pe.painel_mensal(oper, ult, out_dir)
+        for e, ms in idx2.items():
+            fonte.setdefault(e, {}).update({m: "painel_mensal" for m in ms})
+        ult = max([ult] + [m for ms in idx2.values() for m in ms])
+    except Exception as e:  # noqa: BLE001
+        print(f"painel mensal (poço a poço) falhou: {e}")
+    if diario:
+        try:
+            idx3 = pe.diario(anp_diario._chave_atual(lambda u: get(u, timeout=60)), ult, pe.dias_do_diario(diario), out_dir)
+            for e, ms in idx3.items():
+                fonte.setdefault(e, {}).update({m: "diario" for m in ms})
+        except Exception as e:  # noqa: BLE001
+            print(f"diário (poço a poço) falhou: {e}")
+    pe.limpa(out_dir, {e: list(v) for e, v in fonte.items()})
+    try:
+        par = pe.parcela()
+    except Exception as e:  # noqa: BLE001
+        print(f"parcela por empresa falhou: {e}")
+        par = None
+    return {"arquivos": {e: dict(sorted(v.items())) for e, v in fonte.items()}, "slug": pe.SLUG,
+            "operada_extra": extra, "parcela": par}
 
 
 @section("anfavea_ev")
@@ -995,6 +1089,7 @@ def main():
     pocos = fetch_pocos_br(opmap)
     prod_emp = fetch_producao_empresas()
     diario = fetch_anp_diario()
+    pemp = fetch_pocos_empresas(opmap, diario)
     ev = fetch_ev()
     bfut = fetch_brent_futuro()
 
@@ -1102,6 +1197,10 @@ def main():
         D["producao_comunicados"] = prod_emp
     if diario:
         D["anp_diario"] = diario
+    if pemp:
+        if not pemp.get("parcela") and (prev.get("pocos_empresas") or {}).get("parcela"):
+            pemp["parcela"] = prev["pocos_empresas"]["parcela"]
+        D["pocos_empresas"] = pemp
     if bfut:
         D["brent_futuro"] = bfut
     # ---- composição do preço na bomba: série acumulada a cada semana nova
