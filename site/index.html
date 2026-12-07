@@ -416,6 +416,7 @@ const line = (label, data, color, extra={}) => ({type:'line', label, data, borde
 
 
 // ---------- produção por empresa (trimestral, mês a mês)
+const ESTIMA_TERRA=false;   // Brava: mar do diário + terra repetida (aguardando a Andrea)
 function cEmp(){
   const E=D.pocos_br?.empresas; if(!E) return;
   const emp=state.emp, mt=state.empm, d=E.dados[emp]; if(!d) return;
@@ -435,6 +436,9 @@ function cEmp(){
   } else if(modo==='par'){
     meses=Object.keys(Par).sort();
     v=meses.map(m=>{ const [o,g]=Par[m]; return (mt==='oil'?o:mt==='gas'?g:o+g)/1000; }); un=mt==='oil'?'mil bbl/d':'mil boe/d';
+    const PD=PE.parcela_diario?.[emp]||{};
+    Object.keys(PD).sort().filter(m=>m>meses[meses.length-1]).forEach(m=>{ const [o,g]=PD[m].v, nd=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+      meses.push(m); v.push((mt==='oil'?o:mt==='gas'?g:o+g)/1000); diaInfo[m]={n:PD[m].dias, ndias:nd, ate:PD[m].ate}; fonteMes[m]='diario'; });
   } else {
     meses=E.meses.slice();
     v=meses.map((m,i)=>mt==='oil'?d.oil[i]/1000:mt==='gas'?d.gas[i]/1000:(d.oil[i]+d.gas[i]*BOE)/1000);
@@ -458,6 +462,19 @@ function cEmp(){
           const ndias=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
           diaInfo[m]={n:x.n, ndias, ate:Object.keys(Dd).filter(k=>k.startsWith(m)).sort().pop()}; fonteMes[m]='diario';
         });
+      } else {
+        // o diário não cobre a produção em terra (Brava): diário do mar + a parte que ele não vê,
+        // repetida do último mês da ANP (estimativa)
+        const ul=meses[meses.length-1], xu=med(ul), nd=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+        const iu=E.meses.indexOf(ul), Xu=(PE.operada_extra?.[emp]||{})[ul];
+        const ou=iu>=0?d.oil[iu]:Xu?.[0], gu=iu>=0?d.gas[iu]:Xu?.[1];
+        if(ESTIMA_TERRA && xu && xu.n>=nd(ul)-1 && ou!=null){
+          const go=Math.max(0,ou-xu.o), gg=Math.max(0,gu-xu.g);
+          Object.keys(porMes).sort().filter(m=>m>ul).forEach(m=>{
+            const x=med(m), o2=x.o+go, g2=x.g+gg; meses.push(m); v.push(mt==='oil'?o2/1000:mt==='gas'?g2/1000:(o2+g2*BOE)/1000);
+            diaInfo[m]={n:x.n, ndias:nd(m), ate:Object.keys(Dd).filter(k=>k.startsWith(m)).sort().pop(), est:true, mesBase:ul}; fonteMes[m]='estimativa';
+          });
+        }
       }
     }
   }
@@ -473,9 +490,9 @@ function cEmp(){
   const L=qs.map(t=>`${t.q}T${String(t.y).slice(2)}`);
   const avg=t=>{const a=t.v.filter(x=>x!=null); return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;};
   const cor=S(1);
-  const ds=[0,1,2].map(j=>({type:'bar', label:`${j+1}º mês do tri`, data:qs.map(t=>t.v[j]), backgroundColor:cor+['59','99','ff'][j], barPercentage:.95, categoryPercentage:.8, borderRadius:2}));
+  const ds=[0,1,2].map(j=>({type:'bar', label:`${j+1}º mês do tri`, data:qs.map(t=>t.v[j]), backgroundColor:qs.map(t=>diaInfo[t.m[j]]?.est?cor+'26':cor+['59','99','ff'][j]), borderColor:qs.map(t=>diaInfo[t.m[j]]?.est?cor:'transparent'), borderWidth:qs.map(t=>diaInfo[t.m[j]]?.est?1.5:0), borderDash:[3,2], barPercentage:.95, categoryPercentage:.8, borderRadius:2}));
   ds.push({type:'line', label:'Média do tri', data:qs.map(avg), showLine:false, borderColor:css('--text-primary'), backgroundColor:css('--text-primary'), pointStyle:'line', pointRadius:16, pointBorderWidth:2.5, pointHoverRadius:16});
-  const o=base({zero:true, ytick:v=>fmt(v,0), tip:c=>{ const t=qs[c.dataIndex]; if(c.dataset.type==='line') return ` Média do tri${t.v.some(x=>x==null)?' (parcial)':''}: ${fmt(c.parsed.y,dec)} ${un}`; const m=t.m[c.datasetIndex]; if(!m||c.parsed.y==null) return ''; const di=diaInfo[m]; return ` ${mlab(m)}: ${fmt(c.parsed.y,dec)} ${un}`+(di?` (dado diário ANP${di.n<di.ndias?`, parcial até ${dlab(di.ate)}`:''})`:fonteMes[m]==='painel_mensal'?' (painel mensal ANP)':''); }});
+  const o=base({zero:true, ytick:v=>fmt(v,0), tip:c=>{ const t=qs[c.dataIndex]; if(c.dataset.type==='line') return ` Média do tri${t.v.some(x=>x==null)?' (parcial)':''}: ${fmt(c.parsed.y,dec)} ${un}`; const m=t.m[c.datasetIndex]; if(!m||c.parsed.y==null) return ''; const di=diaInfo[m]; return ` ${mlab(m)}: ${fmt(c.parsed.y,dec)} ${un}`+(di?` (${di.est?'estimativa: mar pelo diário ANP, terra repetida de '+mlab(di.mesBase):'dado diário ANP'}${di.n<di.ndias?`, parcial até ${dlab(di.ate)}`:''})`:fonteMes[m]==='painel_mensal'?' (painel mensal ANP)':''); }});
   o.scales.y.title={display:true, text:un, color:css('--text-secondary'), font:{size:11}};
   // clique: barra = mês; média do tri ou espaço do trimestre = trimestre
   o.onClick=(e,els,ch)=>{
@@ -499,7 +516,8 @@ function cEmp(){
   const pmTxt=pm.length?`, ${pm.map(mlab).join(' e ')} do painel mensal da ANP (sai antes do arquivo aberto)`:'';
   let fonteTxt;
   if(modo==='rel') fonteTxt='produção informada pela empresa no comunicado mensal (participação própria)';
-  else if(modo==='par') fonteTxt='parcela da empresa na produção de cada campo segundo a ANP (painel mensal, pela participação de cada concessionário), comparável aos releases';
+  else if(modo==='par') fonteTxt=`parcela da empresa na produção de cada campo segundo a ANP (painel mensal, pela participação de cada concessionário), comparável aos releases${Object.keys(diaInfo).length?`; depois de ${mlab(Object.keys(Par).sort().pop())}, painel diário da ANP poço a poço vezes a participação da empresa em cada poço${ultD&&ultD.n<ultD.ndias?` (${mlab(last)} parcial, até ${dlab(ultD.ate)})`:''}`:''}`;
+  else if(Object.values(diaInfo).some(x=>x.est)) fonteTxt=`produção operada segundo a ANP até ${mlab(Object.values(diaInfo)[0].mesBase)}. Depois, estimativa (barras claras com contorno): o painel diário da ANP só cobre a produção no mar da ${nome}, então somamos o mar do diário com a produção em terra repetida do último mês da ANP${ultD&&ultD.n<ultD.ndias?` (${mlab(last)} parcial, até ${dlab(ultD.ate)})`:''}`;
   else if(Object.keys(diaInfo).length) fonteTxt=`produção operada segundo a ANP: arquivo mensal até ${mlab(mensalAte)}${pmTxt} e, depois, média do painel de produção diária da ANP${ultD&&ultD.n<ultD.ndias?` (${mlab(last)} parcial, até ${dlab(ultD.ate)})`:''}`;
   else if(D.anp_diario?.dias?.[emp] && cobertura!=null) fonteTxt=`produção operada segundo a ANP: arquivo mensal até ${mlab(mensalAte)}${pmTxt}. O painel diário da ANP não cobre bem a produção em terra da ${nome}, então os meses seguintes ficam vazios aqui; veja "Comunicado da empresa"`;
   else fonteTxt=`produção operada segundo a ANP, até ${mlab(mensalAte)}${pmTxt}`;

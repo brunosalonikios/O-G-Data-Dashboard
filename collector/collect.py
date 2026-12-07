@@ -994,8 +994,21 @@ def fetch_pocos_empresas(opmap, diario):
     except Exception as e:  # noqa: BLE001
         print(f"parcela por empresa falhou: {e}")
         par = None
+    # parcela nos meses do diário: produção de cada poço × participação da empresa nele
+    par_d = {}
+    for e, ms in fonte.items():
+        for m, f in ms.items():
+            if f != "diario":
+                continue
+            try:
+                d = json.loads((out_dir / pe.SLUG[e] / f"{m}.json").read_text())
+            except Exception:  # noqa: BLE001
+                continue
+            o = sum(r[3] * r[5] for r in d["pocos"] if len(r) > 5)
+            g = sum(r[4] * r[5] * pe.BBL for r in d["pocos"] if len(r) > 5)
+            par_d.setdefault(e, {})[m] = {"v": [round(o), round(g)], "dias": d.get("dias"), "ate": d.get("ate")}
     return {"arquivos": {e: dict(sorted(v.items())) for e, v in fonte.items()}, "slug": pe.SLUG,
-            "operada_extra": extra, "parcela": par}
+            "operada_extra": extra, "parcela": par, "parcela_diario": par_d}
 
 
 @section("anfavea_ev")
