@@ -160,7 +160,7 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
       <div class="row"><div><h2>Produção trimestral por empresa, mês a mês</h2><div class="desc" id="d-emp">Média diária de cada mês, agrupada por trimestre.</div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" data-for="emp"><button aria-pressed="true" data-v="Petrobras">Petrobras</button><button aria-pressed="false" data-v="Brava Energia">Brava</button><button aria-pressed="false" data-v="PetroReconcavo">PetroReconcavo</button><button aria-pressed="false" data-v="PRIO">PRIO</button></div>
         <div class="seg" data-for="empm"><button aria-pressed="true" data-v="boe">Óleo equivalente</button><button aria-pressed="false" data-v="oil">Petróleo</button><button aria-pressed="false" data-v="gas">Gás</button></div>
-        <div class="seg" data-for="empb"><button aria-pressed="true" data-v="anp">ANP (operada)</button><button aria-pressed="false" data-v="par">ANP (parcela)</button><button aria-pressed="false" data-v="rel">Comunicado da empresa</button></div></div></div>
+        <div class="seg" data-for="empb"><button aria-pressed="false" data-v="anp">ANP (operada)</button><button aria-pressed="true" data-v="par">ANP (parcela)</button><button aria-pressed="false" data-v="rel">Comunicado da empresa</button></div></div></div>
       <div class="margbig" id="empkpis"></div>
       <div class="chart"><canvas id="c-emp"></canvas></div>
       <div id="emp-poco" style="margin-top:14px">
@@ -378,7 +378,7 @@ const mlab = k => { const [y,m]=k.split('-'); return MES[+m-1]+'/'+y.slice(2); }
 const dlab = k => { const [y,m,d]=k.split('-'); return d+'/'+m+'/'+y.slice(2); };
 const S = i => css('--s'+i);
 let D = null, META = null; const charts = {};
-const state = {prod:'oil', vendas:'mm12', com:'exp', par:'diesel', crk:'diesel', bomba:'diesel', oil:'1a', dprod:'diesel', forn:'diesel', arprod:'oil', arv:'diesel', arvm:'oil', marg:'diesel', pvar:'quedas', ev:'un', emp:'Petrobras', empm:'boe', empb:'anp', pocoTodos:false, tab:'upstream'};
+const state = {prod:'oil', vendas:'mm12', com:'exp', par:'diesel', crk:'diesel', bomba:'diesel', oil:'1a', dprod:'diesel', forn:'diesel', arprod:'oil', arv:'diesel', arvm:'oil', marg:'diesel', pvar:'quedas', ev:'un', emp:'Petrobras', empm:'boe', empb:'par', pocoTodos:false, tab:'upstream'};
 const PNOME = {diesel:'diesel B', gasolina:'gasolina C', etanol:'etanol hidratado'};
 
 function base(opts={}){
