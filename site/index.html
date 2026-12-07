@@ -91,6 +91,8 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
 .tblwrap{overflow-x:auto;max-height:380px}
 .tblwrap.tall{max-height:520px}
 .tbl tr.at{cursor:pointer}.tbl tr.at:hover td{background:var(--grid)}.tbl tr.tot td{border-top:1px solid var(--border);font-weight:600}.tbl tr.sub td{color:var(--text-secondary);font-size:12px}
+.analise summary{cursor:pointer;list-style:none}.analise summary::-webkit-details-marker{display:none}.analise summary::after{content:' ▾';color:var(--text-secondary)}.analise:not([open]) summary::after{content:' ▸'}
+#t-analise p{margin:8px 0;font-size:13.5px;line-height:1.5}#t-analise ul{margin:4px 0 8px;padding-left:18px;font-size:13.5px;line-height:1.5}#analise{margin-bottom:16px}
 .maisbtn{margin-top:8px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font:inherit;font-size:12.5px;padding:5px 12px;border-radius:6px;cursor:pointer}
 .tbl td.l,.tbl th.l{text-align:left}
 .tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:6px;background:var(--grid);color:var(--text-secondary);margin-left:6px}
@@ -115,6 +117,12 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
     </div>
     <div class="stamp" id="stamp">Carregando…</div>
   </header>
+
+  <details class="card wide analise" id="analise" open hidden>
+    <summary><h2 style="display:inline">Análise da semana</h2> <span class="desc" id="d-analise"></span></summary>
+    <div id="t-analise"></div>
+    <div class="src">Leitura semanal dos números deste dashboard; tendências e catalisadores são interpretação, não recomendação.</div>
+  </details>
 
   <section class="card wide oil">
     <div class="row"><div><h2>Preço do petróleo (Brent)</h2><div class="desc" id="d-oil">US$ por barril, diário. WTI tracejado, como referência.</div></div>
@@ -1086,7 +1094,13 @@ async function load(){
   }catch(e){ $('#stamp').innerHTML='<span class="err">Não foi possível carregar os dados.</span>'; console.error(e); }
 }
 load();
-setInterval(load, 15*60*1000); // a página busca dados novos sozinha
+setInterval(load, 15*60*1000);
+// análise semanal (texto em data/analise.json)
+fetch('data/analise.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(A=>{ if(!A) return;
+  const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  $('#d-analise').textContent=dlab(A.data);
+  $('#t-analise').innerHTML=A.blocos.map(b=>b.itens?`<p><b>${esc(b.t)}</b></p><ul>${b.itens.map(i=>`<li><b>${esc(i.n)}:</b> ${esc(i.p)}</li>`).join('')}</ul>`:`<p><b>${esc(b.t)}:</b> ${esc(b.p)}</p>`).join('');
+  $('#analise').hidden=false; }).catch(()=>{}); // a página busca dados novos sozinha
 </script>
 <script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
