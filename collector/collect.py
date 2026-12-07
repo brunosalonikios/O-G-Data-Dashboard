@@ -483,8 +483,11 @@ def fetch_pump_prices():
 def fetch_anp_ppi():
     """PPI semanal oficial da ANP (Santos). Usado só para calibrar custos."""
     import openpyxl
-    links = page_links(f"{ANP_PRECOS}/precos-de-paridade-de-importacao",
-                       r'href="([^"]*arq-ppi/ppi\.xlsx)"')
+    try:
+        links = page_links(f"{ANP_PRECOS}/precos-de-paridade-de-importacao",
+                           r'href="([^"]*arq-ppi/ppi\.xlsx)"')
+    except Exception:  # noqa: BLE001  (a página some às vezes; o arquivo continua no mesmo lugar)
+        links = []
     r = get(links[0]) if links else get_precos("arq-ppi/ppi.xlsx")
     wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=True)
     out = {}
