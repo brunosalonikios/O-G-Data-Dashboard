@@ -91,7 +91,6 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
 .tblwrap{overflow-x:auto;max-height:380px}
 .tblwrap.tall{max-height:520px}
 .tbl tr.at{cursor:pointer}.tbl tr.at:hover td{background:var(--grid)}.tbl tr.tot td{border-top:1px solid var(--border);font-weight:600}.tbl tr.sub td{color:var(--text-secondary);font-size:12px}
-.analise summary{cursor:pointer;list-style:none}.analise summary::-webkit-details-marker{display:none}.analise summary::after{content:' ▾';color:var(--text-secondary)}.analise:not([open]) summary::after{content:' ▸'}
 #t-analise p{margin:8px 0;font-size:13.5px;line-height:1.5}#t-analise ul{margin:4px 0 8px;padding-left:18px;font-size:13.5px;line-height:1.5}#analise{margin-bottom:16px}
 .maisbtn{margin-top:8px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font:inherit;font-size:12.5px;padding:5px 12px;border-radius:6px;cursor:pointer}
 .tbl td.l,.tbl th.l{text-align:left}
@@ -118,12 +117,6 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
     <div class="stamp" id="stamp">Carregando…</div>
   </header>
 
-  <details class="card wide analise" id="analise" open hidden>
-    <summary><h2 style="display:inline">Análise da semana</h2> <span class="desc" id="d-analise"></span></summary>
-    <div id="t-analise"></div>
-    <div class="src">Leitura semanal dos números deste dashboard; tendências e catalisadores são interpretação, não recomendação.</div>
-  </details>
-
   <section class="card wide oil">
     <div class="row"><div><h2>Preço do petróleo (Brent)</h2><div class="desc" id="d-oil">US$ por barril, diário. WTI tracejado, como referência.</div></div>
       <div class="seg" data-for="oil"><button aria-pressed="false" data-v="1d">1D</button><button aria-pressed="false" data-v="1s">1S</button><button aria-pressed="false" data-v="1m">1M</button><button aria-pressed="false" data-v="3m">3M</button><button aria-pressed="true" data-v="1a">1A</button><button aria-pressed="false" data-v="5a">5A</button><button aria-pressed="false" data-v="tudo">Desde 2015</button></div></div>
@@ -136,6 +129,7 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
     <button role="tab" data-tab="upstream" aria-selected="true">Upstream</button>
     <button role="tab" data-tab="downstream" aria-selected="false">Downstream</button>
     <button role="tab" data-tab="argentina" aria-selected="false">Argentina</button>
+    <button role="tab" data-tab="analise" aria-selected="false">Análise da semana</button>
   </nav>
 
   <div class="tab" id="tab-upstream">
@@ -353,6 +347,14 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
       <div class="chart"><canvas id="c-arvol"></canvas></div>
       <div class="src">Fonte: Ministério da Economia da Argentina.</div>
     </div>
+  </section>
+  </div>
+
+  <div class="tab" id="tab-analise" hidden>
+  <section class="card wide" id="analise">
+    <h2>Análise da semana <span class="desc" id="d-analise"></span></h2>
+    <div id="t-analise"><p class="desc">Carregando…</p></div>
+    <div class="src">Leitura semanal dos números deste dashboard; tendências e catalisadores são interpretação, não recomendação.</div>
   </section>
   </div>
 
@@ -1063,6 +1065,7 @@ const TABS = {
   upstream:[kpisUp, cProd, cOp, cCampos, cCom, cEmp, cPocosMov, tPocos],
   downstream:[kpisDown, cPar, cCrk, cBomba, cMarg, cEbitda, cVendas, cShare, tRank, cBig3, cCanais, cForn, cEv, cEvMix],
   argentina:[kpisAr, cArVM, cArVMOp, cArRank, cArProdV, cArNovos, cArPoc, cArGas, cArShare, cArVol],
+  analise:[],
 };
 function run(f){ try{ f(); }catch(e){ console.error(f.name, e); } }
 function renderAll(){ run(metodo); run(cOil); TABS[state.tab].forEach(run); run(stamp); }
@@ -1100,7 +1103,7 @@ fetch('data/analise.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(A=>{ i
   const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   $('#d-analise').textContent=dlab(A.data);
   $('#t-analise').innerHTML=A.blocos.map(b=>b.itens?`<p><b>${esc(b.t)}</b></p><ul>${b.itens.map(i=>`<li><b>${esc(i.n)}:</b> ${esc(i.p)}</li>`).join('')}</ul>`:`<p><b>${esc(b.t)}:</b> ${esc(b.p)}</p>`).join('');
-  $('#analise').hidden=false; }).catch(()=>{}); // a página busca dados novos sozinha
+  }).catch(()=>{}); // a página busca dados novos sozinha
 </script>
 <script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
