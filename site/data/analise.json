@@ -1,12 +1,46 @@
-{"data": "2026-12-07",
+{
+ "data": "2026-12-07",
  "blocos": [
-  {"t": "Macro", "p": "O Brent (fev/27) está em US$ 90,5, contra uns US$ 102 no começo de novembro, e o dólar em R$ 5,67. Com essa queda, a defasagem da Petrobras encolheu: o diesel saiu de -23% para -8% abaixo da paridade em um mês, e a gasolina segue em -16%. Isso tira a pressão por reajuste de diesel. A gasolina ainda está bem abaixo da paridade, então não há espaço para corte."},
-  {"t": "Setor", "p": "A produção de petróleo no Brasil caiu 4,7% em outubro sobre setembro (paradas), mas ainda está 11% acima de um ano atrás. O pré-sal é 82,5% do total. A exportação de petróleo em novembro foi de 2,7 milhões bbl/d, +35% a/a. A tendência de alta continua, puxada por Búzios e Mero."},
-  {"t": "Empresas", "itens": [
-    {"n": "Petrobras", "p": "pelo diário da ANP, novembro voltou a subir: a operada foi de 4,93 para 5,17 milhões boe/d, depois da queda de outubro. A parcela de out+nov aponta para um 4T26 parecido com o recorde do 3T26 (3,5 MMboed). Catalisador: P-80 e P-82 a caminho de Búzios (2027)."},
-    {"n": "PRIO", "p": "novembro teve 193 mil boe/d (-1,7% m/m), com Wahoo já a 100% e um poço novo em Frade desde 22/11. O 4T26 caminha para uns 195 mil, acima do 3T26 (192 mil). É a empresa com a trajetória mais limpa."},
-    {"n": "Brava", "p": "é o ponto fraco. Novembro caiu para 61 mil boe/d (-24%), com Atlanta parada de 11 a 30/11. O começo de dezembro no diário mostra o mar voltando, mas o 4T26 deve ficar perto de 70 mil, contra 82 mil no 3T26. A normalização de Atlanta em dezembro é o catalisador, e o risco. A favor: recorde em Papa-Terra e Pescada a 100% desde 20/11."},
-    {"n": "PetroReconcavo", "p": "outubro teve 22,5 mil boe/d (-4%, manutenção de terceiros na Bahia). O comunicado de novembro deve sair nesta semana."}]},
-  {"t": "Downstream", "p": "As vendas de diesel e gasolina C ficaram estáveis em outubro (cerca de -0,5% a/a), e o etanol subiu 19%. Os elétricos e híbridos já são 24% dos emplacamentos de leves, e os 100% elétricos cresceram 171% a/a. Margens no 3T26: Raízen 473, Vibra 412 e Ipiranga 339 R$/m³."},
-  {"t": "Conclusão", "p": "Brent mais baixo alivia o tema de preço da Petrobras, e o volume do setor segue crescendo. Entre as juniores, PRIO tem o melhor momento operacional e Brava deve ter um 4T26 fraco, com atenção à volta de Atlanta."}
- ]}
+  {
+   "t": "Macro",
+   "p": "O Brent (fev/27) está em US$ 90,5, contra uns US$ 102 no começo de novembro, e o dólar em R$ 5,67. Com essa queda, a defasagem da Petrobras encolheu: o diesel saiu de -23% para -8% abaixo da paridade em um mês, e a gasolina segue em -16%. Isso tira a pressão por reajuste de diesel. A gasolina ainda está bem abaixo da paridade, então não há espaço para corte."
+  },
+  {
+   "t": "Setor",
+   "p": "A produção de petróleo no Brasil caiu 4,7% em outubro sobre setembro (paradas), mas ainda está 11% acima de um ano atrás. O pré-sal é 82,5% do total. A exportação de petróleo em novembro foi de 2,7 milhões bbl/d, +35% a/a. A tendência de alta continua, puxada por Búzios e Mero."
+  },
+  {
+   "t": "Empresas",
+   "itens": [
+    {
+     "n": "Petrobras",
+     "p": "pelo diário da ANP, novembro voltou a subir: a operada foi de 4,93 para 5,17 milhões boe/d, depois da queda de outubro. A parcela de out+nov aponta para um 4T26 parecido com o recorde do 3T26 (3,5 MMboed). Catalisador: P-80 e P-82 a caminho de Búzios (2027)."
+    },
+    {
+     "n": "PRIO",
+     "p": "novembro teve 193 mil boe/d (-1,7% m/m), com Wahoo já a 100% e um poço novo em Frade desde 22/11. O 4T26 caminha para uns 195 mil, acima do 3T26 (192 mil). É a empresa com a trajetória mais limpa."
+    },
+    {
+     "n": "Brava",
+     "p": "é o ponto fraco. Novembro caiu para 61 mil boe/d (-24%), com Atlanta parada de 11 a 30/11. O começo de dezembro no diário mostra o mar voltando, mas o 4T26 deve ficar perto de 70 mil, contra 82 mil no 3T26. A normalização de Atlanta em dezembro é o catalisador, e o risco. A favor: recorde em Papa-Terra e Pescada a 100% desde 20/11."
+    },
+    {
+     "n": "PetroReconcavo",
+     "p": "outubro teve 22,5 mil boe/d (-4%, manutenção de terceiros na Bahia). O comunicado de novembro deve sair nesta semana."
+    }
+   ]
+  },
+  {
+   "t": "Downstream",
+   "p": "As vendas de diesel e gasolina C ficaram estáveis em outubro (cerca de -0,5% a/a), e o etanol subiu 19%. Os elétricos e híbridos já são 24% dos emplacamentos de leves, e os 100% elétricos cresceram 171% a/a. Margens no 3T26: Raízen 473, Vibra 412 e Ipiranga 339 R$/m³."
+  },
+  {
+   "t": "Argentina",
+   "p": "Os dados chegam com mais atraso (empresas até ago/26). O petróleo das maiores empresas subiu 4,5% em agosto sobre julho, mas ainda está 1,6% abaixo de um ano antes. YPF fica estável (-1,5% a/a) e Chevron cresce forte (+39% a/a). O gás de setembro está 3% acima de um ano antes. Na perfuração, outubro teve menos poços (50, contra 70 em setembro), mas mais metros perfurados (379 mil contra 326 mil): os laterais estão mais longos, o que tende a sustentar a produção de Vaca Muerta à frente."
+  },
+  {
+   "t": "Conclusão",
+   "p": "Brent mais baixo alivia o tema de preço da Petrobras, e o volume do setor segue crescendo. Entre as juniores, PRIO tem o melhor momento operacional e Brava deve ter um 4T26 fraco, com atenção à volta de Atlanta."
+  }
+ ]
+}
