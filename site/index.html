@@ -90,6 +90,7 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
 .margbig b{display:block;font-size:20px;color:var(--text-primary);font-variant-numeric:tabular-nums}
 .tblwrap{overflow-x:auto;max-height:380px}
 .tblwrap.tall{max-height:520px}
+.tbl tr.at{cursor:pointer}.tbl tr.at:hover td{background:var(--grid)}.tbl tr.tot td{border-top:1px solid var(--border);font-weight:600}.tbl tr.sub td{color:var(--text-secondary);font-size:12px}
 .maisbtn{margin-top:8px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font:inherit;font-size:12.5px;padding:5px 12px;border-radius:6px;cursor:pointer}
 .tbl td.l,.tbl th.l{text-align:left}
 .tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:6px;background:var(--grid);color:var(--text-secondary);margin-left:6px}
@@ -163,9 +164,8 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
       <div class="margbig" id="empkpis"></div>
       <div class="chart"><canvas id="c-emp"></canvas></div>
       <div id="emp-poco" style="margin-top:14px">
-        <h3 id="h-poco" style="font-size:14px;font-weight:600;margin:0 0 4px">Produção por poço</h3><div class="desc" id="d-poco"></div>
-        <div class="tblwrap tall"><table class="tbl" id="t-poco"></table></div>
-        <button id="b-poco" class="maisbtn" hidden>Mostrar todos</button>
+        <h3 id="h-poco" style="font-size:14px;font-weight:600;margin:0 0 4px">Produção por ativo</h3><div class="desc" id="d-poco"></div>
+        <div class="tblwrap tall" style="max-height:none"><table class="tbl" id="t-poco"></table></div>
       </div>
       <div style="margin-top:14px">
         <h3 style="font-size:14px;font-weight:600;margin:0 0 4px">Os dados da ANP batem com os da empresa?</h3><div class="desc" id="d-conf"></div>
@@ -482,6 +482,7 @@ function cEmp(){
     const hit=ch.getElementsAtEventForMode(e.native||e,'nearest',{intersect:true},false)[0];
     let i=hit?hit.index:Math.round(ch.scales.x.getValueForPixel(e.x)); if(i==null||i<0||i>=qs.length) return;
     const t=qs[i];
+    state.atAberto=null;
     if(hit && hit.datasetIndex<3 && t.m[hit.datasetIndex]) state.drill={emp, ms:[t.m[hit.datasetIndex]]};
     else state.drill={emp, ms:t.m.filter(Boolean), tri:L[i]};
     drillEmp();
@@ -502,7 +503,7 @@ function cEmp(){
   else if(Object.keys(diaInfo).length) fonteTxt=`produção operada segundo a ANP: arquivo mensal até ${mlab(mensalAte)}${pmTxt} e, depois, média do painel de produção diária da ANP${ultD&&ultD.n<ultD.ndias?` (${mlab(last)} parcial, até ${dlab(ultD.ate)})`:''}`;
   else if(D.anp_diario?.dias?.[emp] && cobertura!=null) fonteTxt=`produção operada segundo a ANP: arquivo mensal até ${mlab(mensalAte)}${pmTxt}. O painel diário da ANP não cobre bem a produção em terra da ${nome}, então os meses seguintes ficam vazios aqui; veja "Comunicado da empresa"`;
   else fonteTxt=`produção operada segundo a ANP, até ${mlab(mensalAte)}${pmTxt}`;
-  $('#d-emp').textContent=`${nome}: ${fonteTxt}. ${mt==='oil'?'Petróleo':mt==='gas'?'Gás natural':'Óleo equivalente'} em ${un}. Cada barra é a média diária de um mês; o traço é a média do trimestre. Clique numa barra para ver os poços daquele mês, ou no traço do trimestre para a média do trimestre.`;
+  $('#d-emp').textContent=`${nome}: ${fonteTxt}. ${mt==='oil'?'Petróleo':mt==='gas'?'Gás natural':'Óleo equivalente'} em ${un}. Cada barra é a média diária de um mês; o traço é a média do trimestre. Clique numa barra para ver a produção por ativo e por poço daquele mês, ou no traço do trimestre para a média do trimestre.`;
   if(!state.drill || state.drill.emp!==emp){
     const A=PE.arquivos?.[emp]||{}, ult=Object.keys(A).sort().pop();
     state.drill=ult?{emp, ms:[ult]}:{emp, ms:[]};
@@ -516,30 +517,61 @@ function pocoMes(emp,m){ const slug=D.pocos_empresas.slug[emp], k=slug+'/'+m, ck
   if(!pocoCache[ck]) pocoCache[ck]=fetch(`data/pocos/${k}.json?t=${encodeURIComponent(D.atualizado||D.gerado_em||'')}`).then(r=>r.ok?r.json():null).catch(()=>null);
   return pocoCache[ck]; }
 const FONTE_POCO={mensal:'arquivo mensal da ANP (produção por poço)', painel_mensal:'painel mensal de produção da ANP (sai antes do arquivo aberto)', diario:'painel de produção diária da ANP'};
+const ORDEM_ATIVO={'PRIO':['Valente (Frade + Wahoo)','Albacora Leste','Bravo (Polvo + TBMT)','Peregrino'],
+  'Brava Energia':['Potiguar','Recôncavo','Papa-Terra','Atlanta','Parque das Conchas','Peroá + Manati + Pescada'],
+  'PetroReconcavo':['Potiguar','Bahia'],
+  'Petrobras':['Pré-sal','Pós-sal profundo e ultraprofundo','Terra e águas rasas']};
+const PBR_CLASSE={'Pré-sal':'pre','Pós-sal profundo e ultraprofundo':'pos','Terra e águas rasas':'raso'};
 async function drillEmp(){
   const sel=state.drill, box=$('#emp-poco'); if(!sel||!box) return;
   const emp=sel.emp, PE=D.pocos_empresas, A=PE?.arquivos?.[emp]||{}, nome=emp==='Brava Energia'?'Brava':emp;
   const titulo=sel.tri?`${sel.tri} (média do trimestre)`:mlab(sel.ms[0]);
   const ms=sel.ms.filter(m=>A[m]);
-  $('#h-poco').textContent=`Produção por poço, ${nome}, ${titulo}`;
-  if(!ms.length){ $('#d-poco').textContent=`Ainda não há dado por poço da ANP para ${titulo}.`; $('#t-poco').innerHTML=''; $('#b-poco').hidden=true; return; }
+  $('#h-poco').textContent=`Produção por ativo, ${nome}, ${titulo}`;
+  if(!ms.length){ $('#d-poco').textContent=`Ainda não há dado por poço da ANP para ${titulo}.`; $('#t-poco').innerHTML=''; return; }
   const files=(await Promise.all(ms.map(m=>pocoMes(emp,m)))).filter(Boolean);
   if(state.drill!==sel) return;
   if(!files.length){ $('#d-poco').textContent='Não foi possível carregar os poços.'; return; }
   const BOE=6.28981, ndias=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
   const dias=f=>f.dias||ndias(f.mes), W=files.reduce((s,f)=>s+dias(f),0);
-  const agg={};
-  files.forEach((f,j)=>{ const w=dias(f)/W; f.pocos.forEach(([p,c,l,o,g])=>{ const a=agg[p]||(agg[p]={p,c,l,o:0,g:0,mb:files.map(()=>null)}); a.o+=o*w; a.g+=g*w; a.mb[j]=o+g*BOE; }); });
-  const rows=Object.values(agg).map(a=>({...a,b:a.o+a.g*BOE})).filter(a=>a.b>0.05).sort((x,y)=>y.b-x.b);
-  const tot=rows.reduce((s,r)=>s+r.b,0), totO=rows.reduce((s,r)=>s+r.o,0), totG=rows.reduce((s,r)=>s+r.g,0);
-  const tri=files.length>1, N=state.pocoTodos?rows.length:Math.min(rows.length,40);
+  // poços: média ponderada pelos dias; [óleo 100%, gás 100% mil m³, parcela óleo, parcela gás boe, operada boe]
+  const P={};
+  files.forEach(f=>{ const w=dias(f)/W; f.pocos.forEach(r=>{ const [p,c,l,o,g]=r, fr=r[5]??1, op=r[6]??1, at=r[7]||'Outros';
+    const a=P[p]||(P[p]={p,c,l,at,o:0,g:0,po:0,pg:0,ob:0,fr}); a.o+=o*w; a.g+=g*w; a.po+=o*fr*w; a.pg+=g*BOE*fr*w; a.ob+=op?(o+g*BOE)*w:0; a.fr=fr; a.at=at; }); });
+  const G={};
+  Object.values(P).forEach(a=>{ const g=G[a.at]||(G[a.at]={at:a.at,o:0,g:0,po:0,pg:0,ob:0,b100:0,pocos:[]}); g.po+=a.po; g.pg+=a.pg; g.ob+=a.ob; g.b100+=a.o+a.g*BOE; g.pocos.push(a); });
+  // comunicado do mesmo período
+  const C=D.producao_comunicados?.empresas?.[emp]||{}, PT=D.producao_comunicados?.petrobras_tri||{};
+  let rel=null, relTxt='';
+  if(emp==='Petrobras'){
+    const t=sel.tri&&PT[sel.tri];
+    if(t){ rel={tot:{o:t.oil,b:t.boe}, at:{}}; Object.entries(PBR_CLASSE).forEach(([n,k])=>rel.at[n]={o:t[k],b:null}); relTxt=`Petrobras: relatório de produção e vendas do ${sel.tri} (Brasil; petróleo inclui LGN; gás sem o reinjetado).`; }
+    else relTxt=sel.tri?'A Petrobras ainda não publicou o relatório deste trimestre.':'A Petrobras só divulga produção por trimestre: clique no traço do trimestre para comparar.';
+  } else {
+    const mc=sel.ms.filter(m=>C[m]);
+    if(mc.length){
+      const wt=m=>ndias(m), Wc=mc.reduce((s,m)=>s+wt(m),0); rel={tot:{o:0,b:0}, at:{}};
+      mc.forEach(m=>{ const c=C[m], w=wt(m)/Wc; rel.tot.o+=(c.oil||0)*w; rel.tot.b+=(c.boe||0)*w;
+        Object.entries(c.ativos||{}).forEach(([n,[o,g]])=>{ const x=rel.at[n]||(rel.at[n]={o:0,b:0}); x.o+=o*w; x.b+=(o+g)*w; }); });
+      relTxt=`Comunicado: ${mc.map(mlab).join(', ')}${mc.length<sel.ms.length?' (só os meses já divulgados)':''}.`;
+    } else relTxt='Comunicado da empresa ainda não saiu para este período.';
+  }
+  const ordem=ORDEM_ATIVO[emp]||[], grupos=Object.values(G).sort((a,b)=>{ const i=ordem.indexOf(a.at), j=ordem.indexOf(b.at); return (i<0?99:i)-(j<0?99:j) || (b.po+b.pg)-(a.po+a.pg); });
+  const tot=grupos.reduce((s,g)=>({po:s.po+g.po,pg:s.pg+g.pg,ob:s.ob+g.ob,b100:s.b100+g.b100}),{po:0,pg:0,ob:0,b100:0});
+  const dif=(a,b)=>a!=null&&b?`<span class="${Math.abs(a/b-1)<0.03?'':'down'}">${pctf(a/b-1)}</span>`:'–';
   const fontes=files.map(f=>`${mlab(f.mes)}: ${FONTE_POCO[f.fonte]||f.fonte}${f.fonte==='diario'?`, média de ${f.dias} dia${f.dias>1?'s':''} até ${dlab(f.ate)}`:''}`).join('; ');
   const falta=sel.ms.filter(m=>!A[m]);
-  $('#d-poco').textContent=`Produção operada (100% dos poços em que a ${nome} é operadora), média diária${tri?' do trimestre, ponderada pelos dias com dado':''}. ${rows.length} poços, ${fmt(tot)} boe/d no total (${fmt(totO)} bbl/d de petróleo e ${fmt(totG/1000,2)} milhões m³/d de gás). Fonte: ${fontes}.${falta.length?` Sem dado ainda para ${falta.map(mlab).join(', ')}.`:''}`;
-  const mh=tri?files.map(f=>`<th>${mlab(f.mes)}<br><small>boe/d</small></th>`).join(''):'';
-  $('#t-poco').innerHTML=`<thead><tr><th class="l">Poço</th><th class="l">Campo</th><th class="l">Local</th><th>Petróleo (bbl/d)</th><th>Gás (mil m³/d)</th><th>boe/d</th><th>% do total</th>${mh}</tr></thead><tbody>`+
-    rows.slice(0,N).map(r=>`<tr><td class="l" style="white-space:nowrap">${r.p}</td><td class="l">${r.c}</td><td class="l">${r.l}</td><td>${fmt(r.o)}</td><td>${fmt(r.g,1)}</td><td>${fmt(r.b)}</td><td>${fmt(r.b/tot*100,1)}%</td>${tri?r.mb.map(x=>`<td>${x==null?'–':fmt(x)}</td>`).join(''):''}</tr>`).join('')+'</tbody>';
-  const b=$('#b-poco'); b.hidden=rows.length<=40; b.textContent=state.pocoTodos?'Mostrar só os 40 maiores':`Mostrar todos os ${rows.length} poços`;
+  $('#d-poco').textContent=`Média diária${files.length>1?' do trimestre, ponderada pelos dias com dado':''}. "ANP parcela" aplica a participação da ${nome} em cada poço (contratos na ANP) e inclui campos em que ela é só sócia; é a base comparável ao que a empresa divulga. "ANP operada" é 100% dos poços que ela opera. Clique num ativo para ver os poços. ${relTxt} Fonte ANP: ${fontes}.${falta.length?` Sem dado por poço ainda para ${falta.map(mlab).join(', ')}.`:''}${emp==='PRIO'?' Valente: a fatia de Wahoo comprada da BP ainda está em nome da BPRL na ANP.':''}`;
+  const pbr=emp==='Petrobras';
+  const linha=(n,g,r,cls)=>`<tr class="${cls}" data-at="${n}"><td class="l">${cls==='at'?'▸ ':''}${n}</td><td>${g.b100&&cls==='at'?fmt((g.po+g.pg)/g.b100*100,0)+'%':''}</td><td>${fmt(g.ob)}</td><td>${fmt(g.po)}</td><td>${fmt(g.pg)}</td><td><b>${fmt(g.po+g.pg)}</b></td><td>${fmt(r?.o)}</td><td>${dif(g.po,r?.o)}</td><td>${fmt(r?.b)}</td><td>${dif(g.po+g.pg,r?.b)}</td></tr>`;
+  let h=`<thead><tr><th class="l">Ativo</th><th>Part.</th><th>ANP operada<br><small>boe/d</small></th><th>ANP parcela<br><small>petróleo, bbl/d</small></th><th>ANP parcela<br><small>gás, boe/d</small></th><th>ANP parcela<br><small>total, boe/d</small></th><th>${pbr?'Petrobras':'Comunicado'}<br><small>petróleo</small></th><th>Dif.</th><th>${pbr?'Petrobras':'Comunicado'}<br><small>total, boe/d</small></th><th>Dif.</th></tr></thead><tbody>`;
+  grupos.forEach(g=>{ h+=linha(g.at,g,rel?.at?.[g.at],'at');
+    if(state.atAberto===g.at){ const ps=g.pocos.sort((a,b)=>(b.po+b.pg)-(a.po+a.pg)), N=state.pocoTodos?ps.length:Math.min(ps.length,30);
+      h+=`<tr class="sub"><td class="l" colspan="10"><small>${ps.length} poços. Poço · campo · petróleo e gás a 100% · participação · parcela</small></td></tr>`;
+      h+=ps.slice(0,N).map(a=>`<tr class="sub"><td class="l" style="white-space:nowrap;padding-left:18px">${a.p}</td><td colspan="2" class="l">${a.c} · ${a.l}</td><td>${fmt(a.o)}</td><td>${fmt(a.g,1)} mil m³</td><td>${fmt(a.po+a.pg)}</td><td colspan="4" class="l"><small>${fmt(a.fr*100,a.fr<1&&a.fr>0.99?1:0)}%</small></td></tr>`).join('');
+      if(ps.length>30) h+=`<tr class="sub"><td colspan="10" class="l"><button class="maisbtn" data-todos="1">${state.pocoTodos?'Mostrar só os 30 maiores':`Mostrar todos os ${ps.length} poços`}</button></td></tr>`; } });
+  h+=linha('Total',tot,rel?.tot,'tot')+'</tbody>';
+  $('#t-poco').innerHTML=h;
 }
 
 // ---------- conferência: ANP x comunicado da empresa
@@ -547,12 +579,23 @@ const NOTA_CONF={
   'PRIO':'A diferença no petróleo vem quase toda de Wahoo: a fatia comprada da BP ainda aparece em nome da BPRL nos contratos da ANP, então a ANP atribui menos à PRIO. Peregrino bate com o comunicado. No gás a ANP vem acima, provavelmente porque a ANP mede todo o gás produzido e a PRIO informa só o gás comercializado.',
   'Brava Energia':'Na maioria dos meses bate exatamente com o comunicado; em alguns meses de 2026 a ANP vem de 2% a 5% acima, sem explicação no comunicado.',
   'PetroReconcavo':'O petróleo bate dentro de 1%. O gás da ANP vem acima do comunicado, provavelmente porque a ANP mede o gás produzido e a empresa informa o gás disponível para venda (sem o consumido e queimado nas operações).',
-  'Petrobras':'A Petrobras não divulga produção mensal; compare com o relatório trimestral de produção. A produção operada é bem maior que a parcela porque a Petrobras opera campos com sócios (Búzios, Mero, Tupi etc.).'};
+  'Petrobras':'A Petrobras só divulga produção por trimestre (relatório de produção e vendas). A operada é bem maior que a parcela porque ela opera campos com sócios (Búzios, Mero, Tupi etc.).'};
 function confEmp(){
   const emp=state.emp, el=$('#t-conf'); if(!el) return;
   const Par=D.pocos_empresas?.parcela?.[emp]||{}, C=D.producao_comunicados?.empresas?.[emp]||{}, E=D.pocos_br.empresas, d=E.dados[emp];
   const X=D.pocos_empresas?.operada_extra?.[emp]||{}, BOE=6.28981;
   const oper=m=>{ const i=E.meses.indexOf(m); if(i>=0) return {o:d.oil[i], b:d.oil[i]+d.gas[i]*BOE}; const x=X[m]; return x?{o:x[0], b:x[0]+x[1]*BOE}:null; };
+  if(emp==='Petrobras'){
+    const PT=D.producao_comunicados?.petrobras_tri||{}, nd=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+    const Q={}; Object.keys(Par).forEach(m=>{ const k=`${Math.ceil(+m.slice(5,7)/3)}T${m.slice(2,4)}`; (Q[k]=Q[k]||[]).push(m); });
+    const qs=Object.keys(Q).filter(k=>Q[k].length===3).sort((a,b)=>a.slice(2).localeCompare(b.slice(2))||a[0]-b[0]).slice(-8).reverse();
+    const med=(ms,f)=>{ const W=ms.reduce((s,m)=>s+nd(m),0); return ms.reduce((s,m)=>s+f(m)*nd(m),0)/W; };
+    $('#d-conf').textContent=`Média do trimestre, bbl/d e boe/d. ${NOTA_CONF.Petrobras} O gás da Petrobras não inclui o gás reinjetado, que a ANP conta como produção; por isso o total em boe da ANP fica acima.`;
+    el.innerHTML=`<thead><tr><th class="l">Trimestre</th><th>ANP parcela, petróleo</th><th>Petrobras, petróleo e LGN</th><th>Dif.</th><th>ANP parcela, boe</th><th>Petrobras, boe (Brasil)</th><th>Dif.</th><th>ANP operada, boe</th><th>Petrobras, operada</th><th>Dif.</th></tr></thead><tbody>`+
+      qs.map(k=>{ const ms=Q[k], t=PT[k]||{}, po=med(ms,m=>Par[m][0]), pb=med(ms,m=>Par[m][0]+Par[m][1]), ops=ms.map(oper); const ob=ops.every(Boolean)?med(ms,m=>oper(m).b):null;
+        return `<tr><td class="l">${k}</td><td>${fmt(po)}</td><td>${fmt(t.oil)}</td><td>${dif(po,t.oil)}</td><td>${fmt(pb)}</td><td>${fmt(t.boe)}</td><td>${dif(pb,t.boe)}</td><td>${fmt(ob)}</td><td>${fmt(t.operada)}</td><td>${dif(ob,t.operada)}</td></tr>`; }).join('')+'</tbody>';
+    return;
+  }
   const ms=[...new Set([...Object.keys(Par),...Object.keys(C)])].sort().slice(-12).reverse();
   const temC=Object.keys(C).length>0, dif=(a,b)=>a!=null&&b?`<span class="${Math.abs(a/b-1)<0.02?'':'down'}">${pctf(a/b-1)}</span>`:'–';
   $('#d-conf').textContent=`Petróleo e óleo equivalente, bbl/d e boe/d. "ANP parcela" soma a participação da empresa em cada campo segundo a ANP; é o número comparável ao que a empresa divulga. ${NOTA_CONF[emp]||''}`;
@@ -1013,7 +1056,8 @@ document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{
   seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));
   state[seg.dataset.for]=b.dataset.v; renderAll();
 }));
-$('#b-poco').addEventListener('click',()=>{ state.pocoTodos=!state.pocoTodos; drillEmp(); });
+$('#t-poco').addEventListener('click',e=>{ if(e.target.closest('[data-todos]')){ state.pocoTodos=!state.pocoTodos; drillEmp(); return; }
+  const tr=e.target.closest('tr.at'); if(!tr) return; state.atAberto=state.atAberto===tr.dataset.at?null:tr.dataset.at; state.pocoTodos=false; drillEmp(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>D&&renderAll());
 
 async function load(){

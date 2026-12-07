@@ -929,6 +929,10 @@ def fetch_producao_empresas():
     def build():
         cache = json.loads(cp.read_text()) if cp.exists() else {}
         out = producao_empresas.build(lambda u: get(u, timeout=60), cache)
+        try:
+            out["petrobras_tri"] = producao_empresas.petrobras(lambda u: get(u, timeout=60), cache.setdefault("pbr", {}))
+        except Exception as e:  # noqa: BLE001
+            print(f"relatório trimestral Petrobras falhou: {e}")
         cp.write_text(json.dumps(cache, ensure_ascii=False, indent=1))
         return out
     return cache_json(CACHE / "comunicados_producao.json", 2, build)
@@ -961,12 +965,17 @@ def fetch_pocos_empresas(opmap, diario):
     import pocos_empresas as pe
     oper = make_oper(opmap)
     out_dir = SITE_DATA / "pocos"
-    idx = pe.mensal(CACHE / "pocos_br", oper, out_dir)
+    try:
+        P = pe.Participacoes(CACHE / "participacao", sorted(f.name[:7] for f in (CACHE / "pocos_br").glob("*.json.gz")))
+    except Exception as e:  # noqa: BLE001
+        print(f"participações por poço falharam: {e}")
+        P = None
+    idx = pe.mensal(CACHE / "pocos_br", oper, out_dir, P)
     fonte = {e: {m: "mensal" for m in ms} for e, ms in idx.items()}
     ult = max((m for ms in idx.values() for m in ms), default="0000-00")
     extra = {}
     try:
-        idx2, extra = pe.painel_mensal(oper, ult, out_dir)
+        idx2, extra = pe.painel_mensal(oper, ult, out_dir, P)
         for e, ms in idx2.items():
             fonte.setdefault(e, {}).update({m: "painel_mensal" for m in ms})
         ult = max([ult] + [m for ms in idx2.values() for m in ms])
@@ -974,7 +983,7 @@ def fetch_pocos_empresas(opmap, diario):
         print(f"painel mensal (poço a poço) falhou: {e}")
     if diario:
         try:
-            idx3 = pe.diario(anp_diario._chave_atual(lambda u: get(u, timeout=60)), ult, pe.dias_do_diario(diario), out_dir)
+            idx3 = pe.diario(anp_diario._chave_atual(lambda u: get(u, timeout=60)), ult, pe.dias_do_diario(diario), out_dir, oper, P)
             for e, ms in idx3.items():
                 fonte.setdefault(e, {}).update({m: "diario" for m in ms})
         except Exception as e:  # noqa: BLE001

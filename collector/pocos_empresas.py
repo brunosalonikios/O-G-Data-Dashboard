@@ -118,6 +118,163 @@ def parcela(desde: str = "2023/01") -> dict:
     return {e: {m: [round(v[0]), round(v[1])] for m, v in sorted(s.items())} for e, s in out.items()}
 
 
+# ------------------------------------------------------------------ participação por poço
+def _norm(c: str) -> str:
+    import unicodedata
+    c = unicodedata.normalize("NFKD", c or "").encode("ascii", "ignore").decode()
+    return "".join(ch for ch in c.upper() if ch.isalnum())
+
+
+class Participacoes:
+    """Participação de cada empresa em cada poço, mês a mês (painel mensal da ANP), e a classe do
+    poço (pré-sal, pós-sal, terra e águas rasas). Cache por mês; refaz só os 2 meses mais novos."""
+
+    def __init__(self, cache_dir: Path, meses: list[str]):
+        self.cache_dir = cache_dir
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        self.p = PBI(CHAVE_MENSAL)
+        per = sorted({r[0] for r in self.p.query([("p", "v_pbi_producao_poco_sigep"), ("m", "_Medidas")],
+                                                    [self.p.col("p", "Período"), self.p.meas("m", "Petróleo (bbl/d)")], count=5000) if r[0]})
+        tot = {}
+        for r in self.p.query([("p", "v_pbi_producao_poco_sigep"), ("m", "_Medidas")],
+                              [self.p.col("p", "Período"), self.p.meas("m", "Petróleo (bbl/d)")], count=5000):
+            if r[0]:
+                tot[r[0]] = float(r[1] or 0)
+        cheio = sorted(x for x in per if tot.get(x, 0) > 1e6)      # meses já publicados de verdade
+        self.painel = [x.replace("/", "-") for x in cheio]
+        cs = [r[0] for r in self.p.query([("p", "v_pbi_producao_poco_sigep"), ("m", "_Medidas")],
+                                         [self.p.col("p", "Concessionário"), self.p.meas("m", "Petróleo (bbl/d)")], count=5000)]
+        self.conc = [c for c in cs if c and concessionario(c)]
+        self.dados = {}
+        recentes = set(self.painel[-2:])
+        for m in sorted(set(meses) | set(self.painel[-1:])):
+            alvo = m if m in self.painel else (self.painel[-1] if m > self.painel[-1] else None)
+            if not alvo or alvo in self.dados:
+                continue
+            f = cache_dir / f"{alvo}.json.gz"
+            if f.exists() and alvo not in recentes:
+                self.dados[alvo] = json.loads(gzip.decompress(f.read_bytes()))
+                continue
+            try:
+                d = self._busca(alvo)
+            except Exception as e:  # noqa: BLE001
+                print(f"participação {alvo} falhou: {e}")
+                if f.exists():
+                    self.dados[alvo] = json.loads(gzip.decompress(f.read_bytes()))
+                continue
+            f.write_bytes(gzip.compress(json.dumps(d, ensure_ascii=False).encode()))
+            self.dados[alvo] = d
+
+    def _busca(self, mes: str) -> dict:
+        p, per = self.p, mes.replace("-", "/")
+        frm = [("p", "v_pbi_producao_poco_sigep"), ("m", "_Medidas"), ("w", "v_poco_instalacao_sigep_ultimo")]
+        inn = {"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "p"}}, "Property": "Concessionário"}}],
+                                    "Values": [[{"Literal": {"Value": f"'{c}'"}}] for c in self.conc]}}}
+        tot = {}
+        for poco, o, g in p.query(frm, [p.col("w", "Nome Poço ANP"), p.meas("m", "Petróleo (bbl/d)"), p.meas("m", "Gás Natural (boe/d)")],
+                                  [p.igual("p", "Período", per)]):
+            if poco:
+                tot[poco] = float(o or 0) + float(g or 0)
+        eq, cmpo = {}, {}
+        for poco, cmp, conc, o, g in p.query(frm, [p.col("w", "Nome Poço ANP"), p.col("w", "Campo (Poço)"), p.col("p", "Concessionário"),
+                                                   p.meas("m", "Petróleo (bbl/d)"), p.meas("m", "Gás Natural (boe/d)")],
+                                             [p.igual("p", "Período", per), inn]):
+            e = concessionario(conc)
+            if not e or not poco:
+                continue
+            d = eq.setdefault(poco, {})
+            d[e] = d.get(e, 0) + float(o or 0) + float(g or 0)
+            cmpo[poco] = _norm(cmp)
+        part, campo = {}, {}
+        for poco, d in eq.items():
+            t = tot.get(poco) or 0
+            if t <= 0:
+                continue
+            part[poco] = {e: round(min(1.0, v / t), 4) for e, v in d.items()}
+            for e, v in d.items():
+                c = campo.setdefault(cmpo[poco], {}).setdefault(e, [0.0, 0.0])
+                c[0] += v
+        for poco, c in cmpo.items():
+            t = tot.get(poco) or 0
+            for e in campo.get(c, {}):
+                campo[c][e][1] += t
+        classe = {}
+        for poco, amb, lam, _ in p.query(frm, [p.col("w", "Nome Poço ANP"), p.col("p", "Ambiente Produção"), p.col("w", "LÂMINA D¿ÁGUA"),
+                                               p.meas("m", "Petróleo Equivalente (boe/d)")], [p.igual("p", "Período", per)]):
+            if not poco:
+                continue
+            a = str(amb or "").lower()
+            try:
+                lam = float(str(lam).replace(",", "."))
+            except (TypeError, ValueError):
+                lam = None
+            classe[poco] = "pre" if "pré" in a or "pre-sal" in a else "raso" if "terra" in a or (lam is not None and lam < 300) else "pos"
+        return {"part": part, "campo": {c: {e: round(min(1.0, v[0] / v[1]), 4) for e, v in d.items() if v[1] > 0} for c, d in campo.items()},
+                "classe": classe}
+
+    def mes(self, m: str) -> dict:
+        if m in self.dados:
+            return self.dados[m]
+        if self.painel and m > self.painel[-1]:
+            return self.dados.get(self.painel[-1], {})
+        return {}
+
+    def empresas(self, m: str, poco: str) -> dict:
+        return self.mes(m).get("part", {}).get(poco, {})
+
+    def frac(self, m: str, poco: str, campo: str, e: str, operada: bool):
+        d = self.mes(m)
+        f = d.get("part", {}).get(poco, {}).get(e)
+        if f is None:
+            f = d.get("campo", {}).get(_norm(campo), {}).get(e)
+        if f is None:
+            f = 1.0 if operada else 0.0
+        return round(f, 4)
+
+
+# --------------------------------------------- agrupamento como as empresas reportam
+ATIVO_CAMPO = {
+    "PRIO": {"FRADE": "Valente (Frade + Wahoo)", "WAHOO": "Valente (Frade + Wahoo)", "ALBACORALESTE": "Albacora Leste",
+             "POLVO": "Bravo (Polvo + TBMT)", "TUBARAOMARTELO": "Bravo (Polvo + TBMT)", "PEREGRINO": "Peregrino"},
+    "Brava Energia": {"ATLANTA": "Atlanta", "PAPATERRA": "Papa-Terra", "ABALONE": "Parque das Conchas", "ARGONAUTA": "Parque das Conchas",
+                      "OSTRA": "Parque das Conchas", "PEROA": "Peroá + Manati + Pescada", "CANGOA": "Peroá + Manati + Pescada",
+                      "MANATI": "Peroá + Manati + Pescada", "PESCADA": "Peroá + Manati + Pescada", "ARABAIANA": "Peroá + Manati + Pescada"},
+}
+CLASSE_PBR = {"pre": "Pré-sal", "pos": "Pós-sal profundo e ultraprofundo", "raso": "Terra e águas rasas"}
+
+
+def ativo(e: str, poco: str, campo: str, local: str, classe: str | None) -> str:
+    uf = poco.rsplit("-", 1)[-1].upper()
+    if e == "Petrobras":
+        if local == "Terra":
+            return CLASSE_PBR["raso"]
+        return CLASSE_PBR.get(classe or "", CLASSE_PBR["pos"])
+    m = ATIVO_CAMPO.get(e, {})
+    n = _norm(campo)
+    for k, v in m.items():
+        if n.startswith(k):
+            return v
+    if e == "PetroReconcavo":
+        return "Bahia" if uf.startswith("BA") else "Potiguar" if uf[:2] in ("RN", "CE") else "Outros"
+    if e == "Brava Energia":
+        return "Recôncavo" if uf.startswith("BA") else "Potiguar" if uf[:2] in ("RN", "CE") else "Outros"
+    return "Outros"
+
+
+def _linhas(e: str, m: str, brutos: list, P, operador) -> list:
+    """brutos: [poço, campo, local, óleo, gás] -> + [participação, operada (0/1), ativo]."""
+    out = []
+    for poco, campo, local, o, g in brutos:
+        op = operador(campo) == e
+        fr = P.frac(m, poco, campo, e, op) if P else (1.0 if op else 0.0)
+        if not op and fr <= 0:
+            continue
+        cl = P.mes(m).get("classe", {}).get(poco) if P else None
+        out.append([poco, _nome_campo(campo), local, round(o), round(g, 1), fr, int(op), ativo(e, poco, campo, local, cl)])
+    out.sort(key=lambda r: -(r[3] + r[4] * BBL))
+    return out
+
+
 # ------------------------------------------------------------------ poço a poço
 def _grava(path: Path, obj) -> bool:
     txt = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
@@ -132,27 +289,28 @@ def _nome_campo(c: str) -> str:
     return (c or "").replace("_", " ").title()
 
 
-def mensal(cache_dir: Path, operador, out_dir: Path) -> dict:
-    """Arquivos por empresa/mês a partir do cache mensal da ANP. Retorna {empresa: [meses]}."""
+def mensal(cache_dir: Path, operador, out_dir: Path, P=None) -> dict:
+    """Arquivos por empresa/mês a partir do cache mensal da ANP: poços que a empresa opera e poços
+    de campos em que ela é sócia. Retorna {empresa: [meses]}."""
     idx = {e: [] for e in EMPRESAS}
     for f in sorted(cache_dir.glob("*.json.gz")):
         m = f.name[:7]
         d = json.loads(gzip.decompress(f.read_bytes()))
         por = {e: [] for e in EMPRESAS}
         for poco, v in d.items():
-            e = operador(v[2])
-            if e in por:
-                por[e].append([poco, _nome_campo(v[2]), "Mar" if v[4] == "MAR" else "Terra", round(v[0]), round(v[1], 1)])
-        for e, lst in por.items():
+            alvo = {operador(v[2])} | {e for e, x in (P.empresas(m, poco) if P else {}).items() if x > 0}
+            for e in alvo & set(por):
+                por[e].append([poco, v[2], "Mar" if v[4] == "MAR" else "Terra", v[0], v[1]])
+        for e, brutos in por.items():
+            lst = _linhas(e, m, brutos, P, operador)
             if not lst:
                 continue
-            lst.sort(key=lambda r: -(r[3] + r[4] * BBL))
             _grava(out_dir / SLUG[e] / f"{m}.json", {"empresa": e, "mes": m, "fonte": "mensal", "pocos": lst})
             idx[e].append(m)
     return idx
 
 
-def diario(chave: str, ultimo_mensal: str, dias_por_mes: dict, out_dir: Path) -> dict:
+def diario(chave: str, ultimo_mensal: str, dias_por_mes: dict, out_dir: Path, operador=None, P=None) -> dict:
     """Meses depois do último arquivo mensal, poço a poço, do painel diário. dias_por_mes:
     {empresa: {"AAAA-MM": (dias com dado, último dia)}}. Retorna {empresa: [meses]}."""
     p = PBI(chave)
@@ -166,14 +324,14 @@ def diario(chave: str, ultimo_mensal: str, dias_por_mes: dict, out_dir: Path) ->
             m = (per or "").replace("/", "-")
             if not m or m <= ultimo_mensal or not poco:
                 continue
-            por.setdefault(m, []).append([poco, _nome_campo(campo), amb, float(oil or 0), float(gas or 0)])
+            por.setdefault(m, []).append([poco, campo or "", amb, float(oil or 0), float(gas or 0)])
         for m, lst in sorted(por.items()):
             n, ate = dias_por_mes.get(emp, {}).get(m, (0, None))
             if not n:
                 continue
-            pocos = [[a, b, "Terra" if str(c).upper().startswith("T") else "Mar", round(o / n), round(g / n, 1)]
-                     for a, b, c, o, g in lst if o > 0 or g > 0]
-            pocos.sort(key=lambda r: -(r[3] + r[4] * BBL))
+            brutos = [[a, b, "Terra" if str(c).upper().startswith("T") else "Mar", o / n, g / n]
+                      for a, b, c, o, g in lst if o > 0 or g > 0]
+            pocos = _linhas(emp, m, brutos, P, lambda c: emp)     # o diário vem pelo grupo operador
             _grava(out_dir / SLUG[emp] / f"{m}.json", {"empresa": emp, "mes": m, "fonte": "diario", "dias": n, "ate": ate, "pocos": pocos})
             idx.setdefault(emp, []).append(m)
     return idx
@@ -198,7 +356,7 @@ def dias_do_diario(anp_diario: dict) -> dict:
 
 
 
-def painel_mensal(operador, depois_de: str, out_dir: Path) -> tuple[dict, dict]:
+def painel_mensal(operador, depois_de: str, out_dir: Path, P=None) -> tuple[dict, dict]:
     """Meses que já estão no Painel Dinâmico de Produção (mensal) mas ainda não no arquivo de dados
     abertos: poço a poço, produção operada (100% do campo). Retorna ({empresa: [meses]},
     {empresa: {mês: [óleo bbl/d, gás mil m³/d]}})."""
@@ -214,18 +372,19 @@ def painel_mensal(operador, depois_de: str, out_dir: Path) -> tuple[dict, dict]:
         m = per.replace("/", "-")
         por = {e: {} for e in EMPRESAS}
         for poco, campo, amb, oil, gas in p.query(frm, sel, [p.igual("p", "Período", per)]):
-            e = operador(campo or "")
-            if e not in por or not poco:
+            if not poco:
                 continue
-            r = por[e].setdefault(poco, [poco, _nome_campo(campo), "Terra" if str(amb).upper().startswith("T") else "Mar", 0.0, 0.0])
-            r[3] += float(oil or 0)
-            r[4] += float(gas or 0)
+            alvo = {operador(campo or "")} | {e for e, x in (P.empresas(m, poco) if P else {}).items() if x > 0}
+            for e in alvo & set(por):
+                r = por[e].setdefault(poco, [poco, campo or "", "Terra" if str(amb).upper().startswith("T") else "Mar", 0.0, 0.0])
+                r[3] += float(oil or 0)
+                r[4] += float(gas or 0)
         for e, d in por.items():
-            lst = [[a, b, c, round(o), round(g, 1)] for a, b, c, o, g in d.values() if o > 0 or g > 0]
+            lst = _linhas(e, m, [r for r in d.values() if r[3] > 0 or r[4] > 0], P, lambda c: operador(c or ""))
             if not lst:
                 continue
-            lst.sort(key=lambda r: -(r[3] + r[4] * BBL))
             _grava(out_dir / SLUG[e] / f"{m}.json", {"empresa": e, "mes": m, "fonte": "painel_mensal", "pocos": lst})
             idx.setdefault(e, []).append(m)
-            tot.setdefault(e, {})[m] = [round(sum(r[3] for r in lst)), round(sum(r[4] for r in lst), 1)]
+            op = [r for r in lst if r[6]]
+            tot.setdefault(e, {})[m] = [round(sum(r[3] for r in op)), round(sum(r[4] for r in op), 1)]
     return idx, tot

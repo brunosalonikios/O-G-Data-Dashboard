@@ -19,6 +19,7 @@ MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "a
          "outubro", "novembro", "dezembro"]
 ABREV = {m[:3].upper(): i + 1 for i, m in enumerate(MESES)}
 ANO_INICIO = 2023
+VERSAO = 2   # mude para reler os comunicados já em cache (ex.: parser novo)
 
 
 def _n(t: str):
@@ -52,7 +53,7 @@ def _mes_linhas(t: str, ano: int, ler):
         if not m:
             continue
         mes = MESES.index(m.group(1).lower()) + 1
-        toks = [x for x in re.sub(r"\(\d\)", " ", m.group(2)).split()]
+        toks = [x for x in re.sub(r"\(\d\)(\s*,\s*\(\d\))*", " ", m.group(2)).split()]
         vals = [_n(x) for x in toks]
         if not vals or any(v is None for v in vals):
             continue
@@ -74,7 +75,10 @@ def _prio(t: str) -> dict:
         oil, gas, tot = sum(v[:-1:2]), sum(v[1:-1:2]), v[-1]
         if abs(oil + gas - tot) > max(50, 0.01 * tot):
             return None
-        return {"oil": oil, "gas": gas, "boe": tot}
+        r = {"oil": oil, "gas": gas, "boe": tot}
+        if len(v) == 9:   # Valente (Frade+Wahoo), Albacora Leste, Bravo (Polvo+TBMT), Peregrino
+            r["ativos"] = {n: [v[2 * i], v[2 * i + 1]] for i, n in enumerate(ATIVOS_PRIO)}
+        return r
     return _mes_linhas(t, ano, ler)
 
 
@@ -91,7 +95,10 @@ def _recv(t: str) -> dict:
         oil, gas, tot = v[-6], v[-5], v[-4]
         if abs(oil + gas - tot) > 3 or tot < 1000:
             return None
-        return {"oil": oil, "gas": gas, "boe": tot}
+        r = {"oil": oil, "gas": gas, "boe": tot}
+        if len(v) == 12:  # Potiguar (óleo, gás, total), Bahia (idem), total, entrega
+            r["ativos"] = {"Potiguar": [v[0], v[1]], "Bahia": [v[3], v[4]]}
+        return r
     out = _mes_linhas(t, ano, ler)
     if not out:   # tabela em imagem: usa o texto ("registrada em outubro foi de 22,5 mil boe/dia")
         m = re.search(r"registrada em (\w+) foi de ([\d,]+) mil boe", t, re.I)
@@ -129,12 +136,30 @@ def _brava(t: str) -> dict:
     tot, oil, gas = linha(r"^Produ[çc][ãa]o\s+Total"), linha(r"^[ÓO]leo\s*\|"), linha(r"^G[áa]s\s*\|")
     if not tot:
         return {}
+    # linhas por ativo: a 1ª ocorrência é do óleo, a 2ª do gás
+    at = {}
+    for nome, rx in ATIVOS_BRAVA:
+        ls = [l for l in lin if re.match(rx, l.strip(), re.I)]
+        vals = []
+        for l in ls[:2]:
+            v = [_n(x) for x in l.split()]
+            v = [x for x in v if x is not None]
+            vals.append(v[-len(cols):] if len(v) >= len(cols) else None)
+        if len(vals) == 2 and all(vals):
+            at[nome] = vals
     out = {}
     for j, c in enumerate(cols):
         if c:
             out[c] = {"boe": tot[j], "oil": oil[j] if oil else None, "gas": gas[j] if gas else None}
+            if at:
+                out[c]["ativos"] = {n: [o[j], g[j]] for n, (o, g) in at.items()}
     return out
 
+
+ATIVOS_PRIO = ["Valente (Frade + Wahoo)", "Albacora Leste", "Bravo (Polvo + TBMT)", "Peregrino"]
+ATIVOS_BRAVA = [("Potiguar", r"^Potiguar\b"), ("Recôncavo", r"^Rec[ôo]ncavo\b"), ("Papa-Terra", r"^Papa-Terra\b"),
+                ("Atlanta", r"^Atlanta\b"), ("Parque das Conchas", r"^Parque das Conchas\b"),
+                ("Peroá + Manati + Pescada", r"^Pero[áa]\b")]
 
 PARSER = {"PRIO": _prio, "Brava Energia": _brava, "PetroReconcavo": _recv}
 
@@ -157,7 +182,7 @@ def build(get, cache: dict) -> dict:
     lidos = falhas = 0
     # mais recentes primeiro: o último comunicado de PRIO e PetroReconcavo já traz o ano inteiro
     for entrega, emp, prot, url in sorted(alvo, reverse=True):
-        if prot in docs and docs[prot].get("meses"):
+        if prot in docs and docs[prot].get("meses") and docs[prot].get("v") == VERSAO:
             continue
         if lidos >= 20 or falhas >= 6:     # o site da CVM é instável; o resto entra nas próximas rodadas
             break
@@ -171,13 +196,83 @@ def build(get, cache: dict) -> dict:
             falhas += 1
             print(f"comunicado {emp} {entrega} falhou: {str(e)[:80]}")
             continue
-        docs[prot] = {"empresa": emp, "entrega": entrega, "meses": meses}
+        docs[prot] = {"empresa": emp, "entrega": entrega, "meses": meses, "v": VERSAO}
     # documento mais recente prevalece (revisões)
     serie = {e: {} for e in PARSER}
     fonte = {e: {} for e in PARSER}
     for d in sorted(docs.values(), key=lambda d: d["entrega"]):
         for m, v in d["meses"].items():
-            serie[d["empresa"]][m] = {k: (round(x) if x is not None else None) for k, x in v.items()}
+            serie[d["empresa"]][m] = {k: (x if k == "ativos" else round(x) if x is not None else None) for k, x in v.items()}
             fonte[d["empresa"]][m] = d["entrega"]
     return {"empresas": {e: dict(sorted(s.items())) for e, s in serie.items()},
             "ultimo_comunicado": {e: max(f.values()) if f else None for e, f in fonte.items()}}
+
+
+# ------------------------------------------------ Petrobras: relatório trimestral
+PBR_CVM = "9512"
+PBR_LINHAS = [("boe", r"^Produ[çc][ãa]o de [óo]leo, LGN e g[áa]s natural\s*[–-]\s*(Brasil|$)"),
+              ("oil", r"^[ÓO]leo e LGN \(mbpd\)"), ("raso", r"^Terra e [áa]guas rasas"),
+              ("pos", r"^P[óo]s-sal profundo"), ("pre", r"^Pr[ée]-sal\s+\d"), ("gas", r"^G[áa]s natural \(mboed\)"),
+              ("operada", r"^Produ[çc][ãa]o total operada")]
+
+
+def _pbr(t: str) -> dict:
+    """Tabela de E&P do Relatório de Produção e Vendas: colunas tri atual, tri anterior, mesmo tri do
+    ano anterior (mil boe/d)."""
+    m = re.search(r"VENDAS\W+([1-4])T(\d\d)\b", t[:2000]) or re.search(r"\b([1-4])T(\d\d)\b", t[:2000])
+    if not m:
+        return {}
+    q, a = int(m.group(1)), int(m.group(2))
+    tris = [(q, a), ((q - 2) % 4 + 1, a - (q == 1)), (q, a - 1)]
+    lin = t.split("\n")
+    out = {f"{x}T{y:02d}": {} for x, y in tris}
+    for chave, rx in PBR_LINHAS:
+        for i, l in enumerate(lin):
+            if not re.match(rx, l.strip(), re.I):
+                continue
+            # números podem estar na mesma linha ou na seguinte (rótulo quebrado)
+            for cand in (l, lin[i + 1] if i + 1 < len(lin) else ""):
+                v = [_n(x) for x in re.sub(r"\(\d\)", " ", cand).split()]
+                v = [x for x in v if x is not None]
+                if len(v) >= 3:
+                    for (x, y), val in zip(tris, v[:3]):
+                        out[f"{x}T{y:02d}"][chave] = val * 1000
+                    break
+            break
+    return {k: d for k, d in out.items() if d.get("boe")}
+
+
+def petrobras(get, cache: dict) -> dict:
+    """{"3T26": {"boe", "oil", "pre", "pos", "raso", "gas", "operada"} (boe/d)}; o relatório mais novo
+    prevalece. cache: {"docs": {protocolo: {...}}}."""
+    docs = cache.setdefault("docs", {})
+    alvo = []
+    for ano in range(ANO_INICIO, dt.date.today().year + 1):
+        try:
+            z = zipfile.ZipFile(io.BytesIO(get(CVM_IPE.format(ano=ano)).content))
+        except Exception as e:  # noqa: BLE001
+            print(f"IPE {ano} falhou: {e}")
+            continue
+        for name in z.namelist():
+            for r in csv.DictReader(io.StringIO(z.read(name).decode("latin1")), delimiter=";"):
+                if r["Codigo_CVM"].lstrip("0") == PBR_CVM and re.search(r"Relat[óo]rio de Produ[çc][ãa]o e Vendas", r["Assunto"] or "", re.I):
+                    alvo.append((r["Data_Entrega"], r["Protocolo_Entrega"], r["Link_Download"]))
+    lidos = 0
+    for entrega, prot, url in sorted(alvo, reverse=True):
+        if prot in docs or lidos >= 6:
+            continue
+        lidos += 1
+        try:
+            import pdfplumber
+            pdf = get(url).content
+            with pdfplumber.open(io.BytesIO(pdf)) as p:
+                pg = [x.extract_text() or "" for x in p.pages[:14]]
+            t = pg[0] + "\n" + next((x for x in pg if re.search(r"Produ[çc][ãa]o total operada \(mboed\)", x, re.I)), "")
+            docs[prot] = {"entrega": entrega, "tris": _pbr(t)}
+        except Exception as e:  # noqa: BLE001
+            print(f"relatório Petrobras {entrega} falhou: {str(e)[:80]}")
+    out = {}
+    for d in sorted(docs.values(), key=lambda d: d["entrega"]):
+        for k, v in d["tris"].items():
+            out[k] = {a: round(b) for a, b in v.items()}
+    return dict(sorted(out.items(), key=lambda kv: (kv[0][-2:], kv[0][0])))
