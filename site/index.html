@@ -965,7 +965,8 @@ function kpisAr(){
   const g=[...(A.gas_total||[])].reverse().find(r=>r.producao!=null);
   if(g){ const ago=(A.gas_total||[]).find(r=>r.mes===`${+g.mes.slice(0,4)-1}${g.mes.slice(4)}`); tile(`Gás natural, país · ${mlab(g.mes)}`, fmt(g.producao,1), 'mi m³/d', ago?.producao?dlt(g.producao/ago.producao-1,'a/a'):''); }
   const pc=A.pocos?.[A.pocos.length-1]; if(pc) tile(`Poços terminados · ${mlab(pc.mes)}`, fmt(pc.pocos,0), '', `${pc.exploracao} de exploração · ${fmt(pc.metros_mil,0)} mil m perfurados`);
-  if(P) $('#d-arfonte').innerHTML=`Dados poço a poço até <b>${mlab(P.fonte_ultimo_mes)}</b> (a base é atualizada quando a Secretaria de Energia publica o arquivo do ano). Gás, poços terminados e distribuição vêm de séries mais recentes.`;
+  if(P){ $('#d-arfonte').innerHTML=`<b>Atenção:</b> os gráficos poço a poço vão só até <b>${mlab(P.fonte_ultimo_mes)}</b>. A Secretaria de Energia já publica 2026, mas o site dela bloqueia acesso de fora da Argentina; usamos a cópia do PetroDB, que ainda não tem 2026. Produção por empresa, gás, poços terminados e distribuição vêm de séries mais recentes.`;
+    document.querySelectorAll('#tab-argentina .src').forEach(el=>{ if(el.textContent.includes('PetroDB')&&!el.querySelector('.ate')) el.insertAdjacentHTML('afterbegin',`<b class="ate">Dados até ${mlab(P.fonte_ultimo_mes)}.</b> `); }); }
 }
 function areaStack(id, rows, keys, unit, dec){
   const ds=keys.map(k=>({type:'line', label:k, data:rows.map(r=>r[k]??0), backgroundColor:acor(k)+'cc', borderColor:acor(k), borderWidth:1, fill:true}));
