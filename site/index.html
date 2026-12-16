@@ -610,6 +610,7 @@ function confEmp(){
   const emp=state.emp, el=$('#t-conf'); if(!el) return;
   const Par=D.pocos_empresas?.parcela?.[emp]||{}, C=D.producao_comunicados?.empresas?.[emp]||{}, E=D.pocos_br.empresas, d=E.dados[emp];
   const X=D.pocos_empresas?.operada_extra?.[emp]||{}, BOE=6.28981;
+  const dif=(a,b)=>a!=null&&b?`<span class="${Math.abs(a/b-1)<0.02?'':'down'}">${pctf(a/b-1)}</span>`:'–';
   const oper=m=>{ const i=E.meses.indexOf(m); if(i>=0) return {o:d.oil[i], b:d.oil[i]+d.gas[i]*BOE}; const x=X[m]; return x?{o:x[0], b:x[0]+x[1]*BOE}:null; };
   if(emp==='Petrobras'){
     const PT=D.producao_comunicados?.petrobras_tri||{}, nd=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
@@ -623,7 +624,7 @@ function confEmp(){
     return;
   }
   const ms=[...new Set([...Object.keys(Par),...Object.keys(C)])].sort().slice(-12).reverse();
-  const temC=Object.keys(C).length>0, dif=(a,b)=>a!=null&&b?`<span class="${Math.abs(a/b-1)<0.02?'':'down'}">${pctf(a/b-1)}</span>`:'–';
+  const temC=Object.keys(C).length>0;
   $('#d-conf').textContent=`Petróleo e óleo equivalente, bbl/d e boe/d. "ANP parcela" soma a participação da empresa em cada campo segundo a ANP; é o número comparável ao que a empresa divulga. ${NOTA_CONF[emp]||''}`;
   el.innerHTML=`<thead><tr><th class="l">Mês</th><th>ANP parcela, petróleo</th>${temC?'<th>Comunicado, petróleo</th><th>Dif.</th>':''}<th>ANP parcela, boe</th>${temC?'<th>Comunicado, boe</th><th>Dif.</th>':''}<th>ANP operada, boe</th></tr></thead><tbody>`+
     ms.map(m=>{ const p=Par[m], c=C[m], op=oper(m), po=p?p[0]:null, pb=p?p[0]+p[1]:null;
