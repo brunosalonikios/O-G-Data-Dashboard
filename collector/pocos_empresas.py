@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import statistics
 from pathlib import Path
 
 import requests
@@ -371,9 +372,12 @@ def painel_mensal(operador, depois_de: str, out_dir: Path, P=None) -> tuple[dict
     abertos: poço a poço, produção operada (100% do campo). Retorna ({empresa: [meses]},
     {empresa: {mês: [óleo bbl/d, gás mil m³/d]}})."""
     p = PBI(CHAVE_MENSAL)
-    meses = sorted({r[0] for r in p.query([("p", "v_pbi_producao_poco_sigep"), ("m", "_Medidas")],
-                                                  [p.col("p", "Período"), p.meas("m", "Petróleo (bbl/d)")], count=5000)
-                    if r[0] and r[0].replace("/", "-") > depois_de})
+    tot_mes = {r[0]: float(r[1] or 0) for r in p.query([("p", "v_pbi_producao_poco_sigep"), ("m", "_Medidas")],
+                                                       [p.col("p", "Período"), p.meas("m", "Petróleo (bbl/d)")], count=5000) if r[0]}
+    # mês que a ANP ainda está carregando (só uns poucos poços) não conta: senão ele "ocupa" o mês e
+    # o diário deixa de cobri-lo (aconteceu com nov/26 em 16/12: 104 poços, 917 bbl/d)
+    med = statistics.median(tot_mes.values()) if tot_mes else 0
+    meses = sorted(per for per, v in tot_mes.items() if per.replace("/", "-") > depois_de and v > 0.5 * med)
     idx, tot = {}, {}
     frm = [("p", "v_pbi_producao_poco_sigep"), ("m", "_Medidas"), ("w", "v_poco_instalacao_sigep_ultimo")]
     sel = [p.col("w", "Nome Poço ANP"), p.col("w", "Campo (Poço)"), p.col("w", "TERRA OU MAR?"),
