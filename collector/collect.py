@@ -25,6 +25,7 @@ import unicodedata
 import zipfile
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import requests
 
@@ -71,16 +72,27 @@ STATUS: dict[str, dict] = {}
 
 
 # ----------------------------------------------------------------- helpers
+SEM_CONEXAO: dict[str, int] = {}   # host -> pedidos seguidos em que nem a conexão abriu
+
+
 def get(url, *, timeout=120, tries=3, **kw) -> requests.Response:
+    """O gov.br às vezes não aceita conexão do servidor do GitHub na rodada inteira. Depois de 2 pedidos
+    seguidos sem conectar, desiste desse site na rodada; senão a espera estoura o tempo e nada é publicado."""
+    host = urlsplit(url).netloc
+    if SEM_CONEXAO.get(host, 0) >= 2:
+        raise RuntimeError(f"GET {url}: {host} não está aceitando conexões nesta rodada")
     last = None
     for i in range(tries):
         try:
-            r = S.get(url, timeout=timeout, **kw)
+            r = S.get(url, timeout=(20, timeout), **kw)
+            SEM_CONEXAO.pop(host, None)
             r.raise_for_status()
             return r
         except Exception as e:  # noqa: BLE001
             last = e
             time.sleep(3 * (i + 1))
+    if isinstance(last, requests.exceptions.ConnectionError):
+        SEM_CONEXAO[host] = SEM_CONEXAO.get(host, 0) + 1
     raise RuntimeError(f"GET {url}: {last}")
 
 
@@ -1116,7 +1128,7 @@ def fetch_buybacks():
         if p["ativo"]:
             try:
                 m = json.loads(get(f"https://query2.finance.yahoo.com/v8/finance/chart/{p['ticker']}.SA",
-                                   params={"range": "1d", "interval": "1d"}, timeout=30).content)["chart"]["result"][0]["meta"]
+                                   params={"range": "1d", "interval": "1d"}, timeout=15, tries=1).content)["chart"]["result"][0]["meta"]
                 p["cotacao"] = round(m["regularMarketPrice"], 2)
             except Exception as e:  # noqa: BLE001
                 print(f"cotação {p['ticker']} falhou: {str(e)[:80]}")

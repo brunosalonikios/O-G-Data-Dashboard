@@ -180,7 +180,7 @@ def _indice(get):
     out = []
     for ano in range(ANO_INICIO, dt.date.today().year + 1):
         try:
-            z = zipfile.ZipFile(io.BytesIO(get(CVM_IPE.format(ano=ano)).content))
+            z = zipfile.ZipFile(io.BytesIO(get(CVM_IPE.format(ano=ano), timeout=60, tries=2).content))
         except Exception as e:  # noqa: BLE001
             if ano == dt.date.today().year and dt.date.today().month == 1:
                 print(f"IPE {ano} ainda não publicado: {e}")   # primeiros dias do ano
@@ -195,7 +195,7 @@ def _indice(get):
 
 
 def _baixa(get, url):
-    pdf = get(url, timeout=60).content
+    pdf = get(url, timeout=45, tries=2).content
     if not pdf.startswith(b"%PDF"):
         raise RuntimeError("não é PDF")
     return pdf
