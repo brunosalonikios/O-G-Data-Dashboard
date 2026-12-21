@@ -102,9 +102,11 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
 .tbl td{text-align:right;padding:5px 6px;border-bottom:1px solid var(--grid)}
 .tbl th:first-child,.tbl td:first-child{text-align:left}
 .chart.short2{height:220px}
+.tbl tr.sel td{background:var(--grid)}.tbl tr.bbp{cursor:pointer}.tbl tr.bbp:hover td{background:var(--grid)}
+.prog{display:inline-block;width:110px;height:8px;border-radius:4px;background:var(--grid);border:1px solid var(--border);overflow:hidden;vertical-align:middle;margin-right:8px}.prog i{display:block;height:100%;background:var(--s1)}
 .sect{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 -4px}
 
-@media (max-width:520px){.seg button{padding:5px 8px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .val{font-size:21px}}
+@media (max-width:520px){.tabs{gap:0}.tabs button{font-size:14px;padding:10px 9px}.seg button{padding:5px 8px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .val{font-size:21px}}
 @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.chart{height:260px}.chart.tall{height:340px}}
 </style>
 </head>
@@ -136,6 +138,7 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
     <button role="tab" data-tab="upstream" aria-selected="true">Upstream</button>
     <button role="tab" data-tab="downstream" aria-selected="false">Downstream</button>
     <button role="tab" data-tab="argentina" aria-selected="false">Argentina</button>
+    <button role="tab" data-tab="buybacks" aria-selected="false">Buybacks</button>
   </nav>
 
   <div class="tab" id="tab-upstream">
@@ -356,6 +359,38 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
   </section>
   </div>
 
+  <div class="tab" id="tab-buybacks" hidden>
+  <section class="kpis" id="kpis-bb"></section>
+  <section class="grid">
+    <div class="card wide">
+      <h2>Programas de recompra abertos</h2><div class="desc" id="d-bbprog">Quanto já foi comprado e quanto falta. Clique em uma empresa para filtrar os gráficos e as transações.</div>
+      <div class="tblwrap"><table class="tbl" id="t-bbprog" style="min-width:1080px"></table></div>
+      <div class="src" id="s-bbprog"></div>
+    </div>
+    <div class="row bar" style="grid-column:1/-1;margin:4px 0 -4px"><div class="seg" data-for="bb" id="seg-bb" style="margin:0;max-width:100%;overflow-x:auto"></div></div>
+    <div class="card">
+      <h2>Compras por mês e corretora</h2><div class="desc" id="d-bbmes">R$ milhões.</div>
+      <div class="chart"><canvas id="c-bbmes"></canvas></div>
+      <div class="src">Fonte: CVM, formulários mensais. Compras dentro dos programas abertos.</div>
+    </div>
+    <div class="card">
+      <h2 id="h-bbpr">Preço de cada compra</h2><div class="desc" id="d-bbpr"></div>
+      <div class="chart" id="w-bbpr"><canvas id="c-bbpr"></canvas></div>
+      <div class="src" id="s-bbpr"></div>
+    </div>
+    <div class="card wide">
+      <div class="row"><div><h2>Transações</h2><div class="desc" id="d-bbops"></div></div>
+        <div class="seg" data-for="bbt"><button aria-pressed="true" data-v="compras">Só compras</button><button aria-pressed="false" data-v="todas">Todas as movimentações</button></div></div>
+      <div class="tblwrap tall"><table class="tbl" id="t-bbops"></table></div>
+      <div class="src">Fonte: CVM, formulário de negociação da própria companhia e controladas (art. 11 da antiga Instrução 358, hoje Resolução 44). Preço médio do dia por corretora, como a empresa informa. Sai até o dia 10 do mês seguinte.</div>
+    </div>
+    <div class="card wide">
+      <h2>Programas encerrados nos últimos 12 meses</h2><div class="desc">Quanto cada um chegou a comprar.</div>
+      <div class="tblwrap"><table class="tbl" id="t-bbfim"></table></div>
+    </div>
+  </section>
+  </div>
+
   <section class="note">
     <h2>Metodologia e premissas</h2>
     <div id="metodo"></div>
@@ -369,6 +404,7 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
       <li><b>Poço a poço</b>: arquivo mensal da ANP de produção por poço e zona, somando as zonas de cada poço; operador pelo mapa campo → operador. Um poço "parado" é o que não aparece com produção no último mês publicado (a ANP publica com cerca de dois meses de defasagem).</li>
       <li><b>Distribuidoras</b>: vendas por agente do painel de combustíveis líquidos da ANP, com empresas do mesmo grupo somadas; o último mês é descartado se vier claramente incompleto.</li>
     <li><b>Argentina</b>: o portal da Secretaria de Energia não responde fora da Argentina. A parte de upstream usa a produção mensal por poço da Secretaria redistribuída pelo projeto PetroDB (atualizada quando sai o arquivo de cada ano; hoje vai até dez/2025); Vaca Muerta = formação produtora Vaca Muerta; operador = operador do poço em cada mês. Gás, poços terminados e vendas por bandeira vêm das séries mensais do Ministério da Economia (datos.gob.ar), que são mais recentes mas cobrem só as maiores empresas. Reservas e preços na bomba ainda não têm fonte acessível.</li>
+    <li><b>Buybacks</b>: o limite e o prazo vêm do fato relevante de cada programa; o comprado é a soma das compras à vista de ações nos formulários mensais da CVM, da companhia e das controladas, desde o início do programa. Entregas a executivos, empréstimos, cancelamentos e derivativos aparecem em "Todas as movimentações", mas não contam como compra. "Falta" é o limite menos o comprado: é um teto autorizado, não um compromisso de compra. Além dele, a CVM (Resolução 77, art. 9º) não deixa a empresa ter em tesouraria, somando controladas, mais de 10% das ações em circulação; quem chega perto disso precisa cancelar ou vender ações para continuar comprando. O valor em reais do que falta usa a cotação atual. Empresas acompanhadas: <span id="bb-emp"></span>.</li>
     <li><b>Premissas</b> (perguntas em aberto no escopo): uso pessoal; rótulos em português.</li>
     </ul>
     <div id="fontes" style="margin-top:10px"></div>
@@ -386,7 +422,7 @@ const mlab = k => { const [y,m]=k.split('-'); return MES[+m-1]+'/'+y.slice(2); }
 const dlab = k => { const [y,m,d]=k.split('-'); return d+'/'+m+'/'+y.slice(2); };
 const S = i => css('--s'+i);
 let D = null, META = null; const charts = {};
-const state = {prod:'oil', vendas:'mm12', com:'exp', par:'diesel', crk:'diesel', bomba:'diesel', oil:'1a', dprod:'diesel', forn:'diesel', arprod:'oil', arv:'diesel', arvm:'oil', marg:'diesel', pvar:'quedas', ev:'un', emp:'Petrobras', empm:'boe', empb:'par', pocoTodos:false, tab:'upstream'};
+const state = {bb:'todas', bbt:'compras', prod:'oil', vendas:'mm12', com:'exp', par:'diesel', crk:'diesel', bomba:'diesel', oil:'1a', dprod:'diesel', forn:'diesel', arprod:'oil', arv:'diesel', arvm:'oil', marg:'diesel', pvar:'quedas', ev:'un', emp:'Petrobras', empm:'boe', empb:'par', pocoTodos:false, tab:'upstream'};
 const PNOME = {diesel:'diesel B', gasolina:'gasolina C', etanol:'etanol hidratado'};
 
 function base(opts={}){
@@ -1042,11 +1078,100 @@ function cArPoc(){
     options:base({stacked:true, tip:c=>` ${c.dataset.label}: ${fmt(c.parsed.y,0)} poços`})});
 }
 
+// ---------- buybacks (CVM)
+const bbAbertos = () => (D.buybacks?.programas||[]).filter(p=>p.ativo);
+const bbSel = () => bbAbertos().filter(p=>state.bb==='todas'||p.ticker===state.bb);
+const bbCompras = p => p.ops.filter(o=>o.tipo==='Compra');
+const bbVol = o => o.vol ?? o.qtd*o.preco;
+const mi = v => v==null?'–':v===0?'0':fmt(v/1e6, Math.abs(v)<1e7?2:1);
+const escH = t => String(t??'').replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';');
+const bbUrl = u => /^https:\/\//.test(u||'') ? escH(u) : '#';
+const pctLim = p => p.limite ? p.comprado/p.limite : null;
+function tBbProg(){
+  const B=D.buybacks; if(!B) return; const P=bbAbertos();
+  if(state.bb!=='todas' && !P.some(p=>p.ticker===state.bb)) state.bb='todas';
+  $('#seg-bb').innerHTML=[['todas','Todas'],...P.map(p=>[p.ticker,p.empresa])].map(([v,l])=>`<button aria-pressed="${state.bb===v}" data-v="${v}">${l}</button>`).join('');
+  $('#t-bbprog').innerHTML=`<thead><tr><th style="min-width:205px">Empresa</th><th class="l">Executado</th><th>Comprado (mi ações)</th><th>Limite (mi)</th><th>Falta (mi)</th><th>Falta a preço atual (R$ mi)</th><th>Gasto (R$ mi)</th><th>Preço médio (R$)</th><th>Cotação (R$)</th><th>Prazo</th><th>Última compra</th><th>Em tesouraria (mi)</th></tr></thead><tbody>`+
+    P.map(p=>{ const x=pctLim(p), f=p.limite==null?null:Math.max(0,p.limite-p.comprado), u=bbCompras(p)[0];
+      return `<tr class="bbp ${state.bb===p.ticker?'sel':''}" data-t="${p.ticker}"><td><b>${p.empresa}</b> <a href="${bbUrl(p.url)}" target="_blank" rel="noopener" title="Fato relevante do programa" style="color:var(--text-secondary);font-size:11.5px">desde ${dlab(p.ini)} ↗</a></td>
+      <td class="l" style="white-space:nowrap"><span class="prog"><i style="width:${Math.min(100,(x||0)*100)}%"></i></span>${x==null?'–':fmt(x*100,1)+'%'}</td>
+      <td>${mi(p.comprado)}</td><td>${mi(p.limite)}</td><td>${mi(f)}</td><td>${f==null||!p.cotacao?'–':fmt(f*p.cotacao/1e6,0)}</td><td>${p.volume?fmt(p.volume/1e6,1):'0'}</td><td>${fmt(p.preco_medio,2)}</td><td>${fmt(p.cotacao,2)}</td>
+      <td>${p.fim?dlab(p.fim):'–'}</td><td>${u?dlab(u.d):'nenhuma'}</td><td>${mi(p.tesouraria)}</td></tr>`; }).join('')+'</tbody>';
+  document.querySelectorAll('#t-bbprog tr.bbp').forEach(tr=>tr.addEventListener('click',e=>{ if(e.target.closest('a')) return;
+    state.bb = state.bb===tr.dataset.t ? 'todas' : tr.dataset.t; TABS.buybacks.forEach(run); }));
+  const ult=[...new Set(P.map(p=>p.ultimo_mes).filter(Boolean))].sort(), av=P.filter(p=>p.meses_sem_leitura.length||p.meses_divergentes.length);
+  $('#s-bbprog').innerHTML=`Fontes: CVM (fatos relevantes e formulários mensais, até ${ult.length?mlab(ult[ult.length-1]):'–'}); cotação, Yahoo Finance. Compras feitas depois disso ainda não foram divulgadas.`+
+    av.map(p=>`<br><span class="err">${p.empresa}: ${p.meses_sem_leitura.length?'formulário ainda não lido de '+p.meses_sem_leitura.map(mlab).join(', ')+'. ':''}${p.meses_divergentes.length?'saldo não bate com as compras em '+p.meses_divergentes.map(mlab).join(', ')+'.':''}</span>`).join('');
+  $('#bb-emp').textContent=B.monitoradas.join(', ');
+}
+function kpisBb(){
+  if(!D.buybacks) return; const P=bbSel(), tile=tiles('#kpis-bb'), um=P.length===1;
+  const C=P.flatMap(bbCompras), vol=C.reduce((a,o)=>a+bbVol(o),0);
+  const falta=P.reduce((a,p)=>a+(p.limite&&p.cotacao?Math.max(0,p.limite-p.comprado)*p.cotacao:0),0);
+  tile(um?'Prazo do programa':'Programas abertos', um?(P[0].fim?dlab(P[0].fim):'–'):fmt(P.length), '', um?`desde ${dlab(P[0].ini)}`:P.map(p=>p.empresa).join(', '));
+  tile('Já gasto em recompras', 'R$ '+fmt(vol/1e6,1), 'mi', `${fmt(C.length)} compras informadas`);
+  tile('Falta, a preço atual', 'R$ '+fmt(falta/1e6,0), 'mi', 'teto autorizado, não compromisso');
+  const ms=P.map(p=>p.ultimo_mes).filter(Boolean).sort(), m=ms[ms.length-1];
+  if(m){ const L=C.filter(o=>o.d.startsWith(m)); tile(`Compras em ${mlab(m)}`, 'R$ '+fmt(L.reduce((a,o)=>a+bbVol(o),0)/1e6,1), 'mi', L.length?`${mi(L.reduce((a,o)=>a+o.qtd,0))} mi ações`:'nenhuma compra no mês'); }
+}
+const BBN='Não informada';
+function cBbMes(){
+  if(!D.buybacks) return; const P=bbSel(), C=P.flatMap(bbCompras);
+  const ini=P.map(p=>p.ini.slice(0,7)).sort()[0], fim=P.map(p=>p.ultimo_mes||'').sort().pop(), ms=[];
+  for(let m=ini; m && m<=fim;){ ms.push(m); let [y,k]=m.split('-').map(Number); if(++k>12){k=1;y++;} m=`${y}-${String(k).padStart(2,'0')}`; }
+  const tot={}; C.forEach(o=>{const b=o.corretora||BBN; tot[b]=(tot[b]||0)+bbVol(o);});
+  // cor fixa por corretora, para não mudar ao trocar de empresa
+  const tg={}; bbAbertos().flatMap(bbCompras).forEach(o=>{const b=o.corretora||BBN; tg[b]=(tg[b]||0)+bbVol(o);});
+  const ord=Object.keys(tg).filter(b=>b!==BBN).sort((a,b)=>tg[b]-tg[a]);
+  const cor=b=>b===BBN||ord.indexOf(b)>7?css('--neutral'):S(ord.indexOf(b)+1);
+  const bs=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+  $('#d-bbmes').textContent=bs.length?`R$ milhões. Principal corretora: ${bs[0]==='Não informada'?'não informada pela empresa':bs[0]+' ('+fmt(tot[bs[0]]/Object.values(tot).reduce((a,b)=>a+b,0)*100,0)+'% do valor)'}.`:'Nenhuma compra informada neste programa até agora.';
+  draw('c-bbmes',{type:'bar', data:{labels:ms.map(mlab), datasets:bs.map(b=>({label:b, stack:'c', backgroundColor:cor(b), borderRadius:0, borderColor:css('--surface-1'), borderWidth:{top:1},
+    data:ms.map(m=>C.filter(o=>o.d.startsWith(m)&&(o.corretora||BBN)===b).reduce((a,o)=>a+bbVol(o),0)/1e6||null)}))},
+    options:base({stacked:true, tip:c=>` ${c.dataset.label}: R$ ${fmt(c.parsed.y,1)} mi`})});
+}
+function cBbPreco(){
+  if(!D.buybacks) return; const P=bbSel();
+  if(P.length!==1){ // todas: preço médio pago contra a cotação de hoje
+    const R=P.filter(p=>p.preco_medio&&p.cotacao).map(p=>({n:p.empresa, v:(p.cotacao/p.preco_medio-1)*100, p})).sort((a,b)=>b.v-a.v);
+    $('#h-bbpr').textContent='Cotação atual vs. preço médio pago';
+    $('#d-bbpr').textContent='Positivo: a ação vale hoje mais do que a empresa pagou, em média.';
+    $('#s-bbpr').textContent='Fontes: CVM e Yahoo Finance. Escolha uma empresa para ver o preço de cada compra.';
+    const o=base({tip:c=>` ${fmt(c.parsed.x,1)}% (pagou R$ ${fmt(R[c.dataIndex].p.preco_medio,2)}, hoje R$ ${fmt(R[c.dataIndex].p.cotacao,2)})`});
+    o.indexAxis='y'; o.plugins.legend.display=false; o.scales.x.grid={color:css('--grid')}; o.scales.y.grid={display:false};
+    o.scales.x.ticks.callback=v=>fmt(v,0)+'%'; o.scales.y.ticks.callback=function(v){return this.getLabelForValue(v)};
+    draw('c-bbpr',{type:'bar', data:{labels:R.map(r=>r.n), datasets:[{data:R.map(r=>r.v), backgroundColor:R.map(r=>r.v>=0?css('--good'):css('--bad')), barThickness:18}]}, options:o});
+    return;
+  }
+  const p=P[0], C=[...bbCompras(p)].reverse(), n=C.length;
+  $('#h-bbpr').textContent='Preço de cada compra';
+  $('#d-bbpr').textContent=n?`R$ por ação, ${p.empresa}. Média paga R$ ${fmt(p.preco_medio,2)}${p.cotacao?`, cotação atual R$ ${fmt(p.cotacao,2)}`:''}.`:'Nenhuma compra informada neste programa até agora.';
+  $('#s-bbpr').textContent='Fontes: CVM e Yahoo Finance. Cada ponto é uma compra informada, em ordem de data.';
+  const ds=[{type:'line', label:'Preço da compra', data:C.map(o=>o.preco), showLine:false, pointRadius:4, pointHoverRadius:6, borderColor:S(1), backgroundColor:S(1)},
+    line('Preço médio pago', C.map(()=>p.preco_medio), css('--neutral'), {borderDash:[5,4]})];
+  if(p.cotacao) ds.push(line('Cotação atual', C.map(()=>p.cotacao), S(2)));
+  draw('c-bbpr',{type:'line', data:{labels:C.map(o=>dlab(o.d)), datasets:n?ds:[]}, options:base({zero:false, ytick:v=>'R$ '+fmt(v,n&&p.preco_medio<20?1:0),
+    tip:c=>c.datasetIndex?` ${c.dataset.label}: R$ ${fmt(c.parsed.y,2)}`:` R$ ${fmt(c.parsed.y,2)} · ${fmt(C[c.dataIndex].qtd)} ações · ${C[c.dataIndex].corretora||'corretora não informada'}`})});
+}
+function tBbOps(){
+  if(!D.buybacks) return; const so=state.bbt==='compras';
+  const L=bbSel().flatMap(p=>p.ops.map(o=>({...o,p}))).filter(o=>!so||o.tipo==='Compra').sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+  $('#d-bbops').textContent=`${fmt(L.length)} ${so?'compras':'movimentações'} dentro dos programas abertos, da mais recente para a mais antiga.`;
+  $('#t-bbops').innerHTML=`<thead><tr><th>Data</th><th class="l">Empresa</th>${so?'':'<th class="l">Tipo</th>'}<th class="l">Corretora</th><th>Quantidade</th><th>Preço (R$)</th><th>Volume (R$ mil)</th><th>% do limite</th><th class="l">Quem negociou</th><th>CVM</th></tr></thead><tbody>`+
+    (L.length?L.map(o=>`<tr><td>${dlab(o.d)}</td><td class="l">${o.p.empresa}</td>${so?'':`<td class="l">${escH(o.tipo)}</td>`}<td class="l">${o.corretora?escH(o.corretora):'<span style="color:var(--text-muted)">não informada</span>'}</td><td>${fmt(o.qtd)}</td><td>${o.preco?fmt(o.preco,2):'–'}</td><td>${o.vol?fmt(o.vol/1e3,0):'–'}</td><td>${o.tipo==='Compra'&&o.p.limite?fmt(o.qtd/o.p.limite*100,2)+'%':'–'}</td><td class="l">${escH(o.titular)}</td><td><a href="${bbUrl(o.p.formularios[o.d.slice(0,7)])}" target="_blank" rel="noopener" style="color:var(--s1)">PDF</a></td></tr>`).join('')
+      :`<tr><td colspan="10" class="l">Nenhuma ${so?'compra':'movimentação'} informada até agora.</td></tr>`)+'</tbody>';
+}
+function tBbFim(){
+  if(!D.buybacks) return; const P=D.buybacks.programas.filter(p=>!p.ativo).sort((a,b)=>a.encerrado_em<b.encerrado_em?1:-1);
+  $('#t-bbfim').innerHTML=`<thead><tr><th>Empresa</th><th>Início</th><th>Encerrado</th><th class="l">Motivo</th><th class="l">Executado</th><th>Comprado (mi ações)</th><th>Limite (mi)</th><th>Gasto (R$ mi)</th><th>Preço médio (R$)</th></tr></thead><tbody>`+
+    (P.length?P.map(p=>`<tr><td><a href="${bbUrl(p.url)}" target="_blank" rel="noopener" style="color:inherit">${p.empresa}</a></td><td>${dlab(p.ini)}</td><td>${dlab(p.encerrado_em)}</td><td class="l">${escH(p.motivo)}</td><td class="l" style="white-space:nowrap"><span class="prog"><i style="width:${Math.min(100,(pctLim(p)||0)*100)}%"></i></span>${pctLim(p)==null?'–':fmt(pctLim(p)*100,1)+'%'}</td><td>${mi(p.comprado)}</td><td>${mi(p.limite)}</td><td>${fmt(p.volume/1e6,1)}</td><td>${fmt(p.preco_medio,2)}</td></tr>`).join(''):'<tr><td colspan="9" class="l">Nenhum.</td></tr>')+'</tbody>';
+}
+
 function stamp(){
   const el=$('#stamp'); if(!META){ el.textContent=''; return; }
   const t=new Date(META.verificado_em), ch=META.dados_alterados_em?new Date(META.dados_alterados_em):null;
   const f=x=>x.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
-  const names={anp_presal_painel:'ANP pré-sal (painel mensal)',anp_distribuidoras:'ANP vendas por distribuidora',anp_diario:'ANP produção diária (painel)',comunicados_producao:'Comunicados de produção (CVM)',anp_pocos:'ANP poço a poço',anfavea_ev:'Anfavea (elétricos)',brent_futuro:'Brent futuro (Yahoo Finance)',argentina_pozos:'Argentina poço a poço (PetroDB)',ri_distribuidoras:'RI distribuidoras (EBITDA/m³)',argentina:'Argentina (Min. Economia)',eia:"EIA (Brent, WTI, diesel e gasolina USGC)",bcb_ptax:'Banco Central (PTAX)',anp_producao_estado:'ANP produção oficial',anp_producao_campos:'ANP produção por poço/zona',anp_operadores:'ANP mapa de operadores',anp_vendas:'ANP vendas',anp_precos_bomba:'ANP preços na bomba',anp_ppi:'ANP PPI (calibração)',petrobras_precos:'Petrobras tabelas de preço',comex:'Comex Stat'};
+  const names={cvm_buybacks:'CVM (buybacks)',anp_presal_painel:'ANP pré-sal (painel mensal)',anp_distribuidoras:'ANP vendas por distribuidora',anp_diario:'ANP produção diária (painel)',comunicados_producao:'Comunicados de produção (CVM)',anp_pocos:'ANP poço a poço',anfavea_ev:'Anfavea (elétricos)',brent_futuro:'Brent futuro (Yahoo Finance)',argentina_pozos:'Argentina poço a poço (PetroDB)',ri_distribuidoras:'RI distribuidoras (EBITDA/m³)',argentina:'Argentina (Min. Economia)',eia:"EIA (Brent, WTI, diesel e gasolina USGC)",bcb_ptax:'Banco Central (PTAX)',anp_producao_estado:'ANP produção oficial',anp_producao_campos:'ANP produção por poço/zona',anp_operadores:'ANP mapa de operadores',anp_vendas:'ANP vendas',anp_precos_bomba:'ANP preços na bomba',anp_ppi:'ANP PPI (calibração)',petrobras_precos:'Petrobras tabelas de preço',comex:'Comex Stat'};
   // só avisa quando a fonte está sem atualizar há mais tempo que o normal (falhas pontuais são comuns,
   // principalmente no site da ANP, e o painel mantém o último dado)
   const LIM={brent_futuro:6, bcb_ptax:48, anp_diario:48};
@@ -1064,6 +1189,7 @@ function metodo(){
 const TABS = {
   upstream:[kpisUp, cProd, cOp, cCampos, cCom, cEmp, cPocosMov, tPocos],
   downstream:[kpisDown, cPar, cCrk, cBomba, cMarg, cEbitda, cVendas, cShare, tRank, cBig3, cCanais, cForn, cEv, cEvMix],
+  buybacks:[tBbProg, kpisBb, cBbMes, cBbPreco, tBbOps, tBbFim],
   argentina:[kpisAr, cArVM, cArVMOp, cArRank, cArProdV, cArNovos, cArPoc, cArGas, cArShare, cArVol],
 };
 function run(f){ try{ f(); }catch(e){ console.error(f.name, e); } }
