@@ -28,7 +28,7 @@ Painel do mercado brasileiro de petróleo e gás que se atualiza sozinho a cada 
 | Preço Petrobras sem tributos | Petrobras, tabelas de preços às distribuidoras (Cubatão-SP, EXA) |
 | Comércio exterior | Comex Stat (MDIC), NCM 2709 e 2710 |
 | Market share e volume por distribuidora, canais, fornecedores primários | ANP, Painel Dinâmico do Mercado de Combustíveis Líquidos (`mdpg/liquidos.zip`) |
-| Buybacks: programas, saldo e cada compra (corretora, preço, quantidade) | CVM, fatos relevantes (IPE) e formulário mensal de negociação da própria companhia (ex-Instrução 358); Vista e Alpek: avisos diários de recompra da Bolsa Mexicana (`collector/buybacks_mx.py`); YPF: registro manual (`collector/buybacks_ar.py`); total de ações dos ITRs; cotação do Yahoo Finance |
+| Buyback Tracker: programas, saldo e cada compra (corretora, preço, quantidade) | CVM, fatos relevantes (IPE) e formulário mensal de negociação da própria companhia (ex-Instrução 358); Vista e Alpek: avisos diários de recompra da Bolsa Mexicana (`collector/buybacks_mx.py`); YPF: registro manual (`collector/buybacks_ar.py`); total de ações dos ITRs; cotação do Yahoo Finance |
 | Argentina: produção por empresa, vendas por bandeira, gás, poços | Ministério da Economia da Argentina, séries 365, 364 e 366 em infra.datos.gob.ar |
 
 ## Metodologia
