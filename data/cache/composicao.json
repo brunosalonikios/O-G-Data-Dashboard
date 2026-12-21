@@ -49,6 +49,16 @@
    "estadual": 1.17,
    "federal": 0.32,
    "petrobras": 2.83
+  },
+  {
+   "fim": "2026-12-19",
+   "ini": "2026-12-13",
+   "final": 7.05,
+   "distribuicao": 1.87,
+   "biocombustivel": 0.86,
+   "estadual": 1.17,
+   "federal": 0.32,
+   "petrobras": 2.83
   }
  ],
  "gasolina": [
@@ -98,6 +108,16 @@
    "final": 6.46,
    "distribuicao": 1.63,
    "biocombustivel": 1.12,
+   "estadual": 1.57,
+   "federal": 0.06,
+   "petrobras": 2.08
+  },
+  {
+   "fim": "2026-12-19",
+   "ini": "2026-12-13",
+   "final": 6.45,
+   "distribuicao": 1.59,
+   "biocombustivel": 1.15,
    "estadual": 1.57,
    "federal": 0.06,
    "petrobras": 2.08
