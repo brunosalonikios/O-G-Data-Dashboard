@@ -1112,7 +1112,7 @@ def fetch_ev():
 @section("cvm_buybacks")
 def fetch_buybacks():
     """Programas de recompra de ações: fatos relevantes e formulários mensais da CVM, a cada 6 h (1 h se
-    algum documento falhou); a cotação das empresas com programa aberto vem do Yahoo em toda rodada."""
+    algum documento falhou)."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import buybacks
     cp, rp = CACHE / "buybacks_docs.json", CACHE / "buybacks.json"
@@ -1123,16 +1123,52 @@ def fetch_buybacks():
         finally:   # guarda o que já foi lido mesmo se a rodada falhar
             cp.write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")))
     pend = rp.exists() and json.loads(rp.read_text()).get("data", {}).get("pendentes")
-    out = cache_json(rp, 0.9 if pend else 6, build)
-    for p in out["programas"]:
-        if p["ativo"]:
-            try:
-                m = json.loads(get(f"https://query2.finance.yahoo.com/v8/finance/chart/{p['ticker']}.SA",
-                                   params={"range": "1d", "interval": "1d"}, timeout=15, tries=1).content)["chart"]["result"][0]["meta"]
-                p["cotacao"] = round(m["regularMarketPrice"], 2)
-            except Exception as e:  # noqa: BLE001
-                print(f"cotação {p['ticker']} falhou: {str(e)[:80]}")
-    return out
+    return cache_json(rp, 0.9 if pend else 6, build)
+
+
+@section("bmv_buybacks")
+def fetch_buybacks_mx():
+    """Recompras de Vista e Alpek, dos avisos diários da bolsa mexicana, a cada 3 h."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import buybacks_mx
+    cp, rp = CACHE / "buybacks_mx_docs.json", CACHE / "buybacks_mx.json"
+    def build():
+        c = json.loads(cp.read_text()) if cp.exists() else {}
+        try:
+            return buybacks_mx.build(get, S.post, c)
+        finally:
+            cp.write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")))
+    pend = rp.exists() and json.loads(rp.read_text()).get("data", {}).get("pendentes")
+    return cache_json(rp, 0.9 if pend else 3, build)
+
+
+def junta_buybacks(cvm, bmv, prev):
+    """Junta as fontes (a que falhou mantém o que já estava publicado) e busca cotação e câmbio no Yahoo."""
+    import buybacks_ar
+    velhos = (prev or {}).get("programas", [])
+    P = []
+    for bloco, fonte in ((cvm, "CVM"), (bmv, "BMV")):
+        P += bloco["programas"] if bloco else [p for p in velhos if p.get("fonte", "CVM") == fonte]
+    corte = (dt.date.today() - dt.timedelta(days=365)).isoformat()
+    P += [p for p in buybacks_ar.PROGRAMAS if p["ativo"] or p["encerrado_em"] >= corte]
+    P.sort(key=lambda p: not p["ativo"])
+    antes = {(p["ticker"], p["ini"]): p for p in velhos}
+
+    def yahoo(sym, casas):
+        try:
+            m = json.loads(get(f"https://query2.finance.yahoo.com/v8/finance/chart/{sym}", params={"range": "1d", "interval": "1d"},
+                               timeout=15, tries=1).content)["chart"]["result"][0]["meta"]
+            return round(m["regularMarketPrice"], casas)
+        except Exception as e:  # noqa: BLE001
+            print(f"cotação {sym} falhou: {str(e)[:80]}")
+    cambio = {m: yahoo(f"{m}BRL=X", 6) for m in {p["moeda"] for p in P if p["ativo"]} - {"BRL"}}
+    for p in P:
+        if p["ativo"]:   # o que falhou nesta rodada mantém o valor anterior
+            v = antes.get((p["ticker"], p["ini"]), {})
+            p["cotacao"] = yahoo(p["yahoo"], 2) or v.get("cotacao")
+            p["cambio"] = 1 if p["moeda"] == "BRL" else cambio[p["moeda"]] or v.get("cambio")
+    emp = (cvm or prev or {}).get("monitoradas", [])
+    return {"programas": P, "monitoradas": emp + [n for n in ("Vista", "Alpek", "YPF") if n not in emp]}
 
 
 MESES_FUT = "FGHJKMNQUVXZ"
@@ -1247,7 +1283,7 @@ def main():
     pemp = fetch_pocos_empresas(opmap, diario)
     ev = fetch_ev()
     bfut = fetch_brent_futuro()
-    bb = fetch_buybacks()
+    bb, bb_mx = fetch_buybacks(), fetch_buybacks_mx()
 
     D = dict(prev)  # mantém blocos anteriores se algo falhar
     D["gerado_em"] = prev.get("gerado_em")
@@ -1361,12 +1397,8 @@ def main():
         D["pocos_empresas"] = pemp
     if bfut:
         D["brent_futuro"] = bfut
-    if bb:
-        antes = {(p["ticker"], p["ini"]): p.get("cotacao") for p in (prev.get("buybacks") or {}).get("programas", [])}
-        for p in bb["programas"]:   # cotação que falhou nesta rodada: mantém a anterior
-            if p["ativo"] and not p.get("cotacao") and antes.get((p["ticker"], p["ini"])):
-                p["cotacao"] = antes[(p["ticker"], p["ini"])]
-        D["buybacks"] = bb
+    if bb or bb_mx:
+        D["buybacks"] = junta_buybacks(bb, bb_mx, prev.get("buybacks"))
     # ---- composição do preço na bomba: série acumulada a cada semana nova
     comp_path = ROOT / "data" / "cache" / "composicao.json"
     hist = json.loads(comp_path.read_text()) if comp_path.exists() else {}
