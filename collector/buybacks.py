@@ -19,6 +19,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 CVM_IPE = "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/IPE/DADOS/ipe_cia_aberta_{ano}.zip"
+CVM_ITR = "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/ITR/DADOS/itr_cia_aberta_{ano}.zip"
 ANO_INICIO = 2024
 VERSAO = 1            # mude para reler tudo o que está em cache
 MAX_DOCS = 60         # por rodada; o site da CVM é instável, o resto entra na próxima
@@ -194,6 +195,35 @@ def _indice(get):
     return out
 
 
+def _capital(get, cache, cnpj):
+    """{código CVM: {data-base: total de ações}} dos ITRs, relido uma vez por semana."""
+    c = cache.get("capital") or {}
+    hoje = dt.date.today()
+    if c.get("em", "") > (hoje - dt.timedelta(days=7)).isoformat():
+        return c["total"]
+    total = c.get("total", {})
+    for ano in (hoje.year, hoje.year - 1):   # até maio ainda não há ITR do ano corrente
+        nome = f"itr_cia_aberta_composicao_capital_{ano}.csv"
+        try:
+            z = zipfile.ZipFile(io.BytesIO(get(CVM_ITR.format(ano=ano), timeout=90, tries=2).content))
+            linhas = list(csv.DictReader(io.StringIO(z.read(nome).decode("latin1")), delimiter=";"))
+        except Exception as e:  # noqa: BLE001
+            print(f"ITR {ano} falhou: {str(e)[:80]}")
+            continue
+        for r in sorted(linhas, key=lambda r: int(r["VERSAO"])):
+            cod, q = cnpj.get(r["CNPJ_CIA"]), int(r["QT_ACAO_TOTAL_CAP_INTEGR"] or 0)
+            if cod and q:   # algumas empresas informam em milhares; todas aqui têm mais de 20 milhões de ações
+                total.setdefault(cod, {})[r["DT_REFER"]] = q * 1000 if q < 20_000_000 else q
+        cache["capital"] = {"em": hoje.isoformat(), "total": total}
+    return total
+
+
+def _capital_em(serie, mes):
+    """Total de ações no último trimestre publicado até o mês (ou o primeiro disponível)."""
+    antes = [d for d in sorted(serie) if d[:7] <= mes]
+    return serie[antes[-1]] if antes else serie[min(serie)] if serie else None
+
+
 def _baixa(get, url):
     pdf = get(url, timeout=45, tries=2).content
     if not pdf.startswith(b"%PDF"):
@@ -208,6 +238,7 @@ def build(get, cache: dict, max_docs: int = MAX_DOCS) -> dict:
         cache["v"] = VERSAO
     forms, progs = cache.setdefault("forms", {}), cache.setdefault("progs", {})
     idx = _indice(get)
+    capital = _capital(get, cache, {r["CNPJ_Companhia"]: r["cod"] for r in idx})
 
     # ---- documentos a ler
     abre, fecha, form = [], {}, {}
@@ -325,6 +356,8 @@ def build(get, cache: dict, max_docs: int = MAX_DOCS) -> dict:
                 "encerrado_em": fim_real, "motivo": motivo, "limite": p["limite"], "comprado": qtd,
                 "volume": round(vol, 2), "preco_medio": round(vol / qtd, 4) if qtd else None,
                 "ultimo_mes": ult, "meses_sem_leitura": faltam, "meses_divergentes": difs, "formularios": urls, "tesouraria": tes,
+                "fonte": "CVM", "moeda": "BRL", "yahoo": ticker + ".SA",
+                "capital": _capital_em(capital.get(cod, {}), ult) if ult else None,
                 "url": r["Link_Download"], "ops": ops})
     if not out:
         raise RuntimeError("nenhum programa de recompra encontrado")
