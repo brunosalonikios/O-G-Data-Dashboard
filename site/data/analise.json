@@ -1,38 +1,38 @@
 {
- "data": "2026-12-21",
+ "data": "2026-12-28",
  "blocos": [
   {
    "t": "Macro",
-   "p": "O Brent (fev/27) voltou a subir, para US$ 89,5, contra US$ 85,9 uma semana atrás (+4%), e o dólar caiu para R$ 5,68. A Petrobras não mexeu nos preços. Com isso, o diesel dela ficou ainda mais acima da paridade de importação (+9% na semana de 14/12, contra +4% na anterior), e a gasolina está 11% abaixo. O crack do diesel no Golfo dos EUA segue baixo, em US$ 43/bbl em dezembro."
+   "p": "O Brent (fev/27) está em US$ 91,0, contra US$ 89,5 uma semana atrás (+2%), e o dólar ficou estável em R$ 5,68. A Petrobras não mexeu nos preços. O diesel dela, que tinha chegado a ficar até 9% acima da paridade de importação, voltou para perto dela (+2% na semana de 21/12). A gasolina segue 16% abaixo."
   },
   {
    "t": "Setor",
-   "p": "A ANP completou novembro no painel mensal. A produção própria (parcela) da Petrobras foi de 2,89 milhões bbl/d de petróleo, 3% acima de outubro. No diário, que vai até 14/12, dezembro está estável em relação a novembro, perto de 3,96 milhões bbl/d operados, e os últimos dias passaram de 4 milhões."
+   "p": "Sem dado mensal novo da ANP nesta semana. No diário, que vai até 22/12, a Petrobras operou em média 4,02 milhões bbl/d de petróleo em dezembro, 1% acima de novembro, com os últimos dias entre 4,0 e 4,2 milhões. A produção do país segue firme no fim do ano."
   },
   {
    "t": "Empresas",
    "itens": [
     {
      "n": "Petrobras",
-     "p": "com o diesel 9% acima da paridade e o Brent ainda abaixo do pico de novembro, um corte de diesel segue sendo o movimento de preço mais provável. A produção de novembro e o começo de dezembro apontam para um 4T26 no nível do recorde do 3T26."
+     "p": "pela produção própria no diário, dezembro está em 2,93 milhões bbl/d de petróleo, acima de outubro (2,81) e novembro (2,89). Isso aponta para um 4T26 de petróleo acima do recorde do 3T26 (2,83 milhões no relatório da empresa). Com o diesel de volta perto da paridade, a pressão por corte diminuiu."
     },
     {
      "n": "PRIO",
-     "p": "dezembro até dia 14 está em 200 mil bbl/d operados, 5% abaixo de novembro, depois da queda de 7/12. A produção já voltou para perto de 200 mil, mas não aos 215 mil do começo do mês. Na CVM, a Moody's manteve o rating Ba2 com perspectiva estável (15/12)."
+     "p": "dezembro até dia 22 está em 202 mil bbl/d operados, 4% abaixo de novembro, com quedas pontuais em 7/12 e 17/12. Nos últimos dias voltou para 205-216 mil. Em 23/12, publicou fato relevante com cancelamento de ações em tesouraria, um novo programa de recompra e distribuição de dividendos. É um catalisador de retorno ao acionista."
     },
     {
      "n": "Brava",
-     "p": "o mar segue recuperado em dezembro (41 mil bbl/d, contra 29 mil em novembro). Um ponto novo: no dado de novembro, a ANP passou a registrar a Brava com 100% de Papa-Terra, quando antes eram 62,5%. O comunicado ainda usa 62,5%. Por isso, a parcela da ANP em novembro (55 mil bbl/d de petróleo) fica acima do comunicado (47 mil). Se a Brava passar a consolidar os 100%, isso soma uns 8 mil bbl/d. A empresa também convocou uma AGE para 8/1/2027, depois de recompor o conselho."
+     "p": "o mar segue bem acima de novembro em dezembro (40 mil bbl/d, contra 29 mil), e o último dia (22/12) marcou 44 mil. Isso confirma um dezembro de recuperação depois da parada de Atlanta."
     },
     {
      "n": "PetroReconcavo",
-     "p": "o comunicado de novembro ainda não saiu, o que é atípico (o de outubro saiu em 6/11). Pela ANP, novembro ficou em 22,6 mil boe/d, estável em relação a outubro."
+     "p": "o comunicado de novembro ainda não saiu na CVM (o último foi em 6/11). Pela ANP, novembro ficou estável, em 22,6 mil boe/d."
     }
    ]
   },
   {
    "t": "Downstream",
-   "p": "Na bomba, o diesel S10 caiu de novo, para R$ 7,05, a gasolina está em R$ 6,45 e o etanol em R$ 4,38. Não saíram dados novos de vendas nem de elétricos nesta semana."
+   "p": "Os preços na bomba não tiveram leitura nova desde 19/12 (diesel S10 R$ 7,05, gasolina R$ 6,45, etanol R$ 4,38). Também não saíram dados novos de vendas, margens ou elétricos."
   },
   {
    "t": "Argentina",
@@ -40,7 +40,7 @@
   },
   {
    "t": "Conclusão",
-   "p": "O Brent subiu um pouco, mas o diesel da Petrobras está cada vez mais caro que a importação: um corte de diesel é o próximo passo provável. Em volume, a Petrobras segue forte. Na Brava, vale acompanhar se a participação em Papa-Terra subiu de fato para 100%, o que seria um ganho de volume relevante."
+   "p": "Semana de fim de ano com poucos dados novos. A Petrobras deve fechar o 4T26 com petróleo próprio acima do 3T26. O tema de preço de diesel esfriou com o diesel de volta à paridade. Entre as juniores, a PRIO soma recompra e dividendos ao volume estável, e a Brava fecha o ano recuperando."
   }
  ]
 }
